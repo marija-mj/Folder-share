@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Wheely&amp;Ice · Fleet Overview — Design Directions</title>
+<style>
+:root{
+  --bg-primary:#0f1117;--bg-secondary:#1a1d27;--bg-card:#1e2130;--bg-elevated:#252840;
+  --border:#2e3150;--border-subtle:#232640;--text-primary:#e8eaf6;--text-secondary:#9196b3;
+  --text-muted:#5c6080;--accent-purple:#7c6af7;--accent-blue:#4a9eff;--accent-teal:#2dd4bf;
+  --accent-green:#4ade80;--accent-yellow:#fbbf24;--accent-red:#f87171;--accent-orange:#fb923c;
+  --tag-bg:#2a2d45;--tag-text:#9196b3;--wireframe-bg:#f5f5f5;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.6;}
+
+/* ── Top nav ── */
+.top-nav{position:sticky;top:0;z-index:200;background:var(--bg-secondary);border-bottom:1px solid var(--border-subtle);padding:0 32px;display:flex;align-items:center;gap:0;overflow-x:auto;height:48px;}
+.top-nav a{font-size:12px;font-weight:600;color:var(--text-muted);text-decoration:none;padding:0 14px;height:48px;display:flex;align-items:center;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;}
+.top-nav a:hover{color:var(--text-primary);border-bottom-color:var(--accent-purple);}
+.top-nav .brand{font-weight:800;color:var(--text-primary);font-size:13px;margin-right:16px;border-bottom:none!important;}
+
+/* ── Page wrapper ── */
+.page{max-width:1200px;margin:0 auto;padding:48px 32px 100px;}
+
+/* ── Header ── */
+.hero{margin-bottom:48px;}
+.hero h1{font-size:28px;font-weight:800;letter-spacing:-.4px;}
+.hero h1 span{color:var(--accent-teal);}
+.hero p{margin-top:8px;font-size:14px;color:var(--text-secondary);max-width:620px;}
+.hero-tags{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.htag{font-size:11px;font-weight:600;background:var(--tag-bg);color:var(--tag-text);padding:4px 10px;border-radius:20px;}
+
+/* ── Brief context collapsible ── */
+.brief-section{margin-bottom:40px;}
+.brief-toggle{width:100%;text-align:left;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px 20px;cursor:pointer;color:var(--text-secondary);font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+.brief-toggle:hover{background:var(--bg-elevated);}
+.brief-toggle .arrow{transition:transform .2s;}
+.brief-toggle.open .arrow{transform:rotate(180deg);}
+.brief-body{display:none;background:var(--bg-card);border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;padding:20px;font-size:13px;color:var(--text-secondary);}
+.brief-body.open{display:block;}
+.brief-body p{margin-bottom:8px;}
+.brief-body strong{color:var(--text-primary);}
+
+/* ── Overview grid ── */
+.overview-title{font-size:16px;font-weight:700;margin-bottom:16px;}
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:56px;}
+.ov-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s;}
+.ov-card:hover{border-color:var(--accent-purple);}
+.ov-card .dir-num{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;}
+.ov-card h3{font-size:14px;font-weight:700;}
+.ov-card p{font-size:12px;color:var(--text-secondary);flex:1;}
+.ov-card .axes{display:flex;flex-wrap:wrap;gap:5px;}
+.axis-tag{font-size:10px;font-weight:600;background:rgba(124,106,247,.12);color:var(--accent-purple);padding:2px 7px;border-radius:20px;}
+.fit-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:auto;}
+.fit-strong{background:rgba(74,222,128,.15);color:var(--accent-green);}
+.fit-partial{background:rgba(251,191,36,.15);color:var(--accent-yellow);}
+.fit-weak{background:rgba(248,113,113,.15);color:var(--accent-red);}
+.ov-card a{font-size:12px;font-weight:600;color:var(--accent-blue);text-decoration:none;}
+.ov-card a:hover{text-decoration:underline;}
+
+/* ── Direction sections ── */
+.dir-section{margin-bottom:80px;scroll-margin-top:60px;}
+.dir-header{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border-subtle);}
+.dir-header .d-num{font-size:11px;font-weight:700;color:var(--accent-purple);background:rgba(124,106,247,.12);padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:8px;}
+.dir-header h2{font-size:22px;font-weight:800;}
+.dir-header p{font-size:14px;color:var(--text-secondary);margin-top:6px;max-width:660px;}
+.dir-header .axes{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+
+/* ── Wireframe laptop frame ── */
+.laptop-wrap{background:var(--bg-elevated);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:28px;}
+.laptop-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:10px;}
+.laptop-frame{background:#e0e0e0;border-radius:10px 10px 4px 4px;border:2px solid var(--border);overflow:hidden;}
+.laptop-chin{background:#c8c8c8;height:14px;border-radius:0 0 6px 6px;border:2px solid var(--border);border-top:none;display:flex;align-items:center;justify-content:center;}
+.laptop-chin::after{content:'';width:40px;height:4px;background:#b0b0b0;border-radius:2px;}
+.wf{background:var(--wireframe-bg);font-family:system-ui,-apple-system,sans-serif;color:#333;}
+
+/* wireframe palette */
+.wf-nav{background:#d0d0d0;padding:10px 16px;display:flex;align-items:center;gap:14px;}
+.wf-nav .wf-logo{width:28px;height:28px;background:#aaa;border-radius:50%;}
+.wf-nav .wf-navlink{font-size:11px;color:#666;font-weight:500;}
+.wf-nav .wf-navlink.active{color:#222;font-weight:700;border-bottom:2px solid #444;}
+.wf-nav .wf-spacer{flex:1;}
+.wf-nav .wf-pill{background:#bbb;border-radius:20px;padding:4px 12px;font-size:10px;color:#555;}
+
+.wf-body{padding:16px 20px;}
+.wf-section-title{font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+.wf-kpi-row{display:flex;gap:10px;margin-bottom:14px;}
+.wf-kpi{flex:1;background:#e8e8e8;border-radius:6px;padding:10px 12px;border:1px solid #ccc;}
+.wf-kpi .kpi-label{font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.wf-kpi .kpi-val{font-size:18px;font-weight:700;color:#333;line-height:1;}
+.wf-kpi .kpi-sub{font-size:9px;color:#999;margin-top:3px;}
+.wf-kpi .kpi-bar{height:3px;background:#ccc;border-radius:2px;margin-top:6px;position:relative;}
+.wf-kpi .kpi-bar::after{content:'';position:absolute;left:0;top:0;height:100%;background:#888;border-radius:2px;}
+
+.wf-two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.wf-three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.wf-panel{background:#e8e8e8;border-radius:6px;padding:12px;border:1px solid #ccc;}
+.wf-panel .panel-title{font-size:9px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
+.wf-row{height:10px;background:#d4d4d4;border-radius:3px;margin-bottom:7px;}
+.wf-row.short{width:60%;}
+.wf-row.med{width:80%;}
+.wf-row.tall{height:14px;}
+.wf-badge{display:inline-block;background:#ccc;border-radius:3px;padding:2px 6px;font-size:9px;color:#666;margin-bottom:5px;}
+.wf-badge.alert{background:#bbb;}
+.wf-map{background:#d8d8d8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888;border:1px solid #ccc;}
+.wf-btn{display:inline-block;background:#bbb;border-radius:4px;padding:5px 12px;font-size:10px;color:#444;font-weight:600;}
+.wf-btn.primary{background:#888;color:#fff;}
+.wf-ai-bar{background:#d4d4d4;border-radius:6px;padding:10px 12px;border:1px solid #c0c0c0;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.wf-ai-bar .ai-icon{width:20px;height:20px;background:#aaa;border-radius:50%;flex-shrink:0;}
+.wf-ai-bar p{font-size:10px;color:#555;flex:1;}
+.wf-ai-bar .ai-actions{display:flex;gap:5px;}
+.wf-tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.wf-tag{background:#d0d0d0;border-radius:20px;padding:2px 8px;font-size:9px;color:#666;}
+
+.wf-alert-item{background:#e4e4e4;border-left:3px solid #999;border-radius:0 5px 5px 0;padding:9px 11px;margin-bottom:7px;display:flex;align-items:center;gap:8px;}
+.wf-alert-item .severity{width:8px;height:8px;border-radius:50%;background:#aaa;flex-shrink:0;}
+.wf-alert-item .al-content{flex:1;}
+.wf-alert-item .al-title{font-size:10px;font-weight:700;color:#333;}
+.wf-alert-item .al-sub{font-size:9px;color:#777;}
+.wf-alert-item .al-action{font-size:9px;color:#666;font-weight:600;}
+
+.wf-truck-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.wf-truck-card{background:#e8e8e8;border:1px solid #ccc;border-radius:6px;padding:9px;display:flex;flex-direction:column;gap:4px;}
+.wf-truck-card .tc-id{font-size:9px;font-weight:700;color:#444;}
+.wf-truck-card .tc-status{font-size:8px;color:#777;}
+.wf-truck-card .tc-bar{height:4px;background:#d0d0d0;border-radius:2px;position:relative;}
+.wf-truck-card .tc-bar::after{content:'';position:absolute;left:0;top:0;height:100%;background:#999;border-radius:2px;}
+.wf-truck-card.flagged{border-left:3px solid #999;}
+
+.wf-chat{display:flex;flex-direction:column;gap:8px;}
+.wf-chat-msg{max-width:72%;background:#e0e0e0;border-radius:10px;padding:8px 11px;font-size:10px;color:#444;}
+.wf-chat-msg.ai{background:#d4d4d4;align-self:flex-start;}
+.wf-chat-msg.user{background:#c8c8c8;align-self:flex-end;font-weight:600;}
+.wf-chat-panel{background:#e4e4e4;border-radius:6px;padding:10px;margin-top:4px;border:1px solid #ccc;}
+.wf-chat-input{background:#ececec;border:1px solid #ccc;border-radius:6px;padding:8px 12px;font-size:10px;color:#888;display:flex;align-items:center;gap:8px;margin-top:8px;}
+.wf-chat-input .ci-placeholder{flex:1;}
+.wf-chat-input .ci-btn{background:#aaa;border-radius:4px;padding:3px 8px;font-size:9px;color:#fff;}
+
+.wf-sidebar-layout{display:grid;grid-template-columns:1fr 240px;gap:12px;}
+
+/* ── Rationale block ── */
+.rationale{background:var(--bg-elevated);border-left:3px solid var(--accent-purple);border-radius:0 10px 10px 0;padding:18px 20px;margin-bottom:20px;}
+.rationale h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:12px;}
+.rationale-item{margin-bottom:12px;}
+.rationale-item .ri-label{font-size:11px;font-weight:700;color:var(--accent-purple);margin-bottom:3px;}
+.rationale-item p{font-size:13px;color:var(--text-secondary);}
+.rationale-item p strong{color:var(--text-primary);}
+
+/* ── Key interactions ── */
+.ki-list{margin-bottom:20px;}
+.ki-list h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:10px;}
+.ki-list ul{padding-left:18px;}
+.ki-list li{font-size:13px;color:var(--text-secondary);margin-bottom:7px;line-height:1.6;}
+
+/* ── Pros / cons ── */
+.pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.pc-col h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+.pc-col.pros h4{color:var(--accent-green);}
+.pc-col.cons h4{color:var(--accent-red);}
+.pc-item{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px 13px;margin-bottom:8px;font-size:12.5px;color:var(--text-secondary);}
+.pc-item .heur{font-size:10px;font-weight:700;background:var(--tag-bg);color:var(--tag-text);padding:1px 6px;border-radius:20px;display:inline-block;margin-bottom:4px;}
+
+/* ── Problem fit ── */
+.problem-fit{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start;}
+.problem-fit .fit-label{flex-shrink:0;}
+.problem-fit p{font-size:13px;color:var(--text-secondary);}
+
+/* ── Back link ── */
+.back-link{font-size:12px;font-weight:600;color:var(--accent-blue);text-decoration:none;display:inline-block;margin-top:8px;}
+.back-link:hover{text-decoration:underline;}
+
+/* ── Comparison table ── */
+.comparison{margin-top:20px;}
+.comparison h2{font-size:20px;font-weight:800;margin-bottom:20px;}
+.comp-table{width:100%;border-collapse:separate;border-spacing:0 6px;margin-bottom:28px;}
+.comp-table th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);padding:0 14px 8px;text-align:left;}
+.comp-table td{background:var(--bg-card);border:1px solid var(--border);padding:12px 14px;font-size:13px;color:var(--text-secondary);}
+.comp-table td:first-child{border-radius:8px 0 0 8px;font-weight:700;color:var(--text-primary);}
+.comp-table td:last-child{border-radius:0 8px 8px 0;}
+.rec-card{background:linear-gradient(135deg,rgba(45,212,191,.08),rgba(124,106,247,.08));border:1px solid rgba(45,212,191,.3);border-radius:12px;padding:24px;}
+.rec-card h3{font-size:15px;font-weight:700;color:var(--accent-teal);margin-bottom:12px;}
+.rec-card p{font-size:13.5px;color:var(--text-secondary);margin-bottom:10px;line-height:1.7;}
+.rec-card strong{color:var(--text-primary);}
+
+/* ── IA rationale callout ── */
+.ia-callout{background:rgba(74,158,255,.06);border:1px solid rgba(74,158,255,.2);border-radius:10px;padding:14px 18px;margin:12px 0 20px;}
+.ia-callout h4{font-size:11px;font-weight:700;color:var(--accent-blue);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;}
+.ia-callout p{font-size:12.5px;color:var(--text-secondary);line-height:1.6;}
+
+hr.divider{border:none;border-top:1px solid var(--border-subtle);margin:60px 0;}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <span class="brand">🍦 Wheely&amp;Ice</span>
+  <a href="#overview">Overview</a>
+  <a href="#d1">Mission Control</a>
+  <a href="#d2">Alert-First Feed</a>
+  <a href="#d3">AI Copilot</a>
+  <a href="#d4">Conversational AI</a>
+  <a href="#d5">Truck-as-Object</a>
+  <a href="#comparison">Comparison</a>
+</nav>
+
+<div class="page">
+
+<!-- HEADER -->
+<div class="hero">
+  <h1>Fleet Overview · <span>Design Directions</span></h1>
+  <p>5 divergent directions for the new Fleet Overview section of Wheely&amp;Ice. Focused on Marcus (Operations Manager) as primary persona, with AI surfaced across all directions.</p>
+  <div class="hero-tags">
+    <span class="htag">👤 Marcus · Ops Manager</span>
+    <span class="htag">📱 Tablet + Desktop</span>
+    <span class="htag">⚡ Real-time data</span>
+    <span class="htag">🎨 Existing design system</span>
+    <span class="htag">🤖 AI in all directions</span>
+  </div>
+</div>
+
+<!-- BRIEF CONTEXT (collapsible) -->
+<div class="brief-section">
+  <button class="brief-toggle" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+    📋 Brief Context (problem statement, persona, constraints) <span class="arrow">▼</span>
+  </button>
+  <div class="brief-body">
+    <p><strong>Problem:</strong> Fleet managers at Wheely&amp;Ice have no single place to monitor truck movement, status, revenue flow, and transactions per truck. Data is scattered across separate modules (tracking, performance, inventory, reports), forcing constant context-switching and manual stitching of information. With 500+ trucks in 33 cities, this fragmentation slows decision-making and increases missed alerts.</p>
+    <p><strong>Primary persona — Marcus (Ops Manager):</strong> Oversees day-to-day truck operations. Checks the app first thing every morning and on tablet while moving around depots. Needs to react quickly to breakdowns and idle trucks. Prefers visual status cues. Quote: <em>"I need a mission control — not a filing cabinet."</em></p>
+    <p><strong>Constraints:</strong> Real-time data available · Must work on tablet · Must integrate with existing design system (teal/pink brand, card-based UI).</p>
+    <p><strong>Success metrics:</strong> Reduce context-switching to ≤2 screens · Fleet status scan in under 60s · Faster anomaly detection and response.</p>
+  </div>
+</div>
+
+<!-- DIRECTIONS OVERVIEW GRID -->
+<div id="overview">
+  <div class="overview-title">5 Design Directions</div>
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="dir-num">Direction 01</div>
+      <h3>Mission Control</h3>
+      <p>Dense KPI strip + live status map + sortable truck table. Maximum data density for an ops-focused scan.</p>
+      <div class="axes"><span class="axis-tag">Spatial</span><span class="axis-tag">Dashboard</span><span class="axis-tag">User-directed</span></div>
+      <span class="fit-badge fit-strong">Strong fit</span>
+      <a href="#d1">Explore →</a>
+    </div>
+    <div class="ov-card">
+      <div class="dir-num">Direction 02</div>
+      <h3>Alert-First Feed</h3>
+      <p>Exceptions and anomalies dominate the page. Healthy fleet recedes. AI ranks and explains the most urgent items.</p>
+      <div class="axes"><span class="axis-tag">Feed</span><span class="axis-tag">Notification-pulled</span><span class="axis-tag">System-guided</span></div>
+      <span class="fit-badge fit-strong">Strong fit</span>
+      <a href="#d2">Explore →</a>
+    </div>
+    <div class="ov-card">
+      <div class="dir-num">Direction 03</div>
+      <h3>AI Copilot Sidebar</h3>
+      <p>Conventional overview layout with a persistent AI rail that proactively interprets data and suggests actions.</p>
+      <div class="axes"><span class="axis-tag">Dashboard</span><span class="axis-tag">Collaborative</span><span class="axis-tag">Progressive</span></div>
+      <span class="fit-badge fit-partial">Partial fit</span>
+      <a href="#d3">Explore →</a>
+    </div>
+    <div class="ov-card">
+      <div class="dir-num">Direction 04</div>
+      <h3>Conversational AI</h3>
+      <p>Fully AI-native. Marcus talks to the fleet. Data panels render on demand. AI proactively interjects alerts.</p>
+      <div class="axes"><span class="axis-tag">Conversational</span><span class="axis-tag">AI-directed</span><span class="axis-tag">Object-centric</span></div>
+      <span class="fit-badge fit-partial">Partial fit</span>
+      <a href="#d4">Explore →</a>
+    </div>
+    <div class="ov-card">
+      <div class="dir-num">Direction 05</div>
+      <h3>Truck-as-Object</h3>
+      <p>Fleet shown as a self-contained card grid. Marcus acts on individual trucks. AI annotates each card with risk signals.</p>
+      <div class="axes"><span class="axis-tag">Object-centric</span><span class="axis-tag">User-directed</span><span class="axis-tag">Flat IA</span></div>
+      <span class="fit-badge fit-partial">Partial fit</span>
+      <a href="#d5">Explore →</a>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════════════════ -->
+<!-- DIRECTION 01: Mission Control -->
+<!-- ══════════════════════════════════════════ -->
+<section class="dir-section" id="d1">
+  <div class="dir-header">
+    <span class="d-num">Direction 01</span>
+    <h2>Mission Control</h2>
+    <p>A dense, structured command-centre layout. KPI strip across the top, a live fleet map dominating the centre-left, and a prioritised truck-status table on the right. AI surfaces as an inline insight strip below the KPIs — not a separate panel.</p>
+    <div class="axes">
+      <span class="axis-tag">Mental model: Spatial</span>
+      <span class="axis-tag">Paradigm: Dashboard</span>
+      <span class="axis-tag">Control: User-directed</span>
+      <span class="axis-tag">IA: Hierarchical</span>
+    </div>
+  </div>
+
+  <div class="ia-callout">
+    <h4>📐 IA Rationale</h4>
+    <p>The layout follows a <strong>top-down information hierarchy</strong>: global totals (KPI strip) → spatial distribution (map) → individual exceptions (table). This matches Marcus's scanning behaviour — he starts with "how many trucks are out?" and drills toward "which specific truck has a problem?" The map is not decorative; it is the primary anomaly-detection surface because geographic clustering of idle trucks is a real operational pattern. AI is embedded inline below KPIs as a single insight sentence, not a sidebar, to minimise layout disruption on tablet.</p>
+  </div>
+
+  <!-- WIREFRAME -->
+  <div class="laptop-wrap">
+    <div class="laptop-label">Lo-fi wireframe · Primary screen: Fleet Overview (Marcus · Ops Manager view)</div>
+    <div class="laptop-frame">
+      <div class="wf">
+        <!-- Nav -->
+        <div class="wf-nav">
+          <div class="wf-logo"></div>
+          <span class="wf-navlink active">[New Section]</span>
+          <span class="wf-navlink">[Reports]</span>
+          <span class="wf-navlink">[Trucks]</span>
+          <span class="wf-navlink">[Flavors]</span>
+          <div class="wf-spacer"></div>
+          <div class="wf-pill">[City: All] ▾</div>
+          <div class="wf-pill">[Today] ▾</div>
+        </div>
+        <div class="wf-body">
+          <!-- KPI strip -->
+          <div class="wf-section-title">Fleet Overview — Live</div>
+          <div class="wf-kpi-row">
+            <div class="wf-kpi">
+              <div class="kpi-label">Active trucks</div>
+              <div class="kpi-val">487</div>
+              <div class="kpi-sub">of 500 deployed</div>
+              <div class="kpi-bar" style="--fill:97%"><div style="width:97%;height:100%;background:#888;border-radius:2px;"></div></div>
+            </div>
+            <div class="wf-kpi">
+              <div class="kpi-label">Revenue today</div>
+              <div class="kpi-val">$48.2k</div>
+              <div class="kpi-sub">↑ 12% vs yesterday</div>
+              <div class="kpi-bar"><div style="width:72%;height:100%;background:#888;border-radius:2px;"></div></div>
+            </div>
+            <div class="wf-kpi">
+              <div class="kpi-label">Transactions</div>
+              <div class="kpi-val">3,841</div>
+              <div class="kpi-sub">avg $12.55 / sale</div>
+              <div class="kpi-bar"><div style="width:65%;height:100%;background:#888;border-radius:2px;"></div></div>
+            </div>
+            <div class="wf-kpi" style="border:1px solid #aaa;">
+              <div class="kpi-label">Alerts</div>
+              <div class="kpi-val">13</div>
+              <div class="kpi-sub">8 idle · 3 off-route · 2 low stock</div>
+              <div class="kpi-bar"><div style="width:26%;height:100%;background:#888;border-radius:2px;"></div></div>
+            </div>
+          </div>
+          <!-- AI insight strip -->
+          <div class="wf-ai-bar">
+            <div class="ai-icon"></div>
+            <p><strong>[AI Insight]</strong> Truck #247 has been idle 3h in Lincoln Park — historically your lowest-performing slot on Tuesdays. 4 nearby trucks show below-avg sales. Consider redistributing to Wicker Park.</p>
+            <div class="ai-actions">
+              <div class="wf-btn">Dismiss</div>
+              <div class="wf-btn primary">View trucks</div>
+            </div>
+          </div>
+          <!-- Map + table -->
+          <div class="wf-two-col" style="height:220px;">
+            <div class="wf-map" style="height:100%;">[Live fleet map — truck pins, colour-coded by status]</div>
+            <div class="wf-panel" style="overflow:hidden;">
+              <div class="panel-title">Truck Status · Sorted by alert priority</div>
+              <div style="display:grid;grid-template-columns:1fr 60px 60px 50px;gap:4px;margin-bottom:6px;">
+                <span style="font-size:8px;color:#888;font-weight:700;">TRUCK</span>
+                <span style="font-size:8px;color:#888;font-weight:700;">STATUS</span>
+                <span style="font-size:8px;color:#888;font-weight:700;">REVENUE</span>
+                <span style="font-size:8px;color:#888;font-weight:700;">ACTION</span>
+              </div>
+              <div class="wf-alert-item">
+                <div class="severity"></div>
+                <div class="al-content"><div class="al-title">#247 · Lincoln Park</div><div class="al-sub">Idle 3h · 0 sales · Driver: [Name]</div></div>
+                <div class="al-action">→</div>
+              </div>
+              <div class="wf-alert-item">
+                <div class="severity"></div>
+                <div class="al-content"><div class="al-title">#119 · Midtown</div><div class="al-sub">Off-route 45min · $320 today</div></div>
+                <div class="al-action">→</div>
+              </div>
+              <div class="wf-alert-item">
+                <div class="severity" style="background:#bbb;"></div>
+                <div class="al-content"><div class="al-title">#388 · Downtown</div><div class="al-sub">Low vanilla stock · $890 today</div></div>
+                <div class="al-action">→</div>
+              </div>
+              <div class="wf-row med" style="margin-top:8px;"></div>
+              <div class="wf-row short"></div>
+              <div class="wf-row med"></div>
+              <div class="wf-row short"></div>
+              <div style="font-size:9px;color:#888;margin-top:8px;text-align:center;">[View all 500 trucks →]</div>
+            </div>
+          </div>
+          <!-- Revenue chart strip -->
+          <div class="wf-panel" style="margin-top:0;">
+            <div class="panel-title">Revenue by hour · Today vs yesterday</div>
+            <div style="display:flex;align-items:flex-end;gap:4px;height:40px;padding-top:4px;">
+              <div style="flex:1;background:#ccc;height:60%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#bbb;height:40%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#ccc;height:75%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#bbb;height:55%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#ccc;height:90%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#bbb;height:70%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#ccc;height:100%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#bbb;height:80%;border-radius:2px 2px 0 0;"></div>
+              <div style="flex:1;background:#d4d4d4;height:50%;border-radius:2px 2px 0 0;border:1px dashed #bbb;"></div>
+              <div style="flex:1;background:#d4d4d4;height:30%;border-radius:2px 2px 0 0;border:1px dashed #bbb;"></div>
+              <div style="flex:1;background:#d4d4d4;height:10%;border-radius:2px 2px 0 0;border:1px dashed #bbb;"></div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:6px;font-size:8px;color:#999;">
+              <span>■ Today</span><span style="opacity:.6;">■ Yesterday</span><span style="border:1px dashed #bbb;padding:0 4px;">Projected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="laptop-chin"></div>
+  </div>
+
+  <!-- KEY INTERACTIONS -->
+  <div class="ki-list">
+    <h4>Key Interactions</h4>
+    <ul>
+      <li>KPI strip is always visible and live-updating — serves as the "vital signs" strip Marcus checks first without scrolling.</li>
+      <li>AI insight strip appears below KPIs only when there is an actionable anomaly. Dismissed insights are logged. No more than 1 AI insight shows at once to avoid alert fatigue.</li>
+      <li>Map pins are colour-coded by status (active / idle / alert / low-stock). Tapping a pin pre-selects the truck in the right-side table and opens a quick detail drawer.</li>
+      <li>Table rows are sorted by alert severity by default. Marcus can re-sort by revenue, city, or driver name. Sort preference is persisted per session.</li>
+      <li>City/date filter in the top-right is the single scope control — changing it updates all four KPIs, the map, the table, and the revenue chart simultaneously.</li>
+    </ul>
+  </div>
+
+  <!-- RATIONALE -->
+  <div class="rationale">
+    <h4>Design Rationale</h4>
+    <div class="rationale-item"><div class="ri-label">📐 Layout / Structure</div><p>KPIs → AI insight → Map+Table → Revenue chart follows a strict <strong>global-to-local hierarchy</strong>. Marcus confirms fleet health in 3 seconds at the top, then immediately sees the most urgent truck in the table below. The revenue chart is below the fold — it answers "are we tracking ok?" but is not the first question Marcus asks in the morning.</p></div>
+    <div class="rationale-item"><div class="ri-label">🧠 Assumption</div><p>Assumed that <strong>geographic context matters</strong> to an ops manager — knowing that idle trucks are clustered in one neighbourhood is more actionable than knowing there are 8 idle trucks. This is why a map earns 50% of the centre panel rather than a second chart.</p></div>
+    <div class="rationale-item"><div class="ri-label">⚖️ Tradeoff</div><p>Considered putting the alert table first and the map as optional. <strong>Chose map-first</strong> because spatial pattern recognition (cluster of alerts in one area = routing issue, not individual truck issue) is higher-leverage than reading a list of truck IDs top-to-bottom. The table remains visible without scrolling on a 12" tablet in landscape.</p></div>
+    <div class="rationale-item"><div class="ri-label">✂️ Intentionally Left Out</div><p><strong>Inventory levels and flavour data</strong> are excluded from this view. They exist in a separate module and are not the morning-check priority for Marcus. Adding them risks making this another "filing cabinet." Individual truck drill-through opens a contextual drawer rather than navigating away — preserving overview context.</p></div>
+  </div>
+
+  <!-- PROS / CONS -->
+  <div class="pros-cons">
+    <div class="pc-col pros">
+      <h4>Pros</h4>
+      <div class="pc-item"><div class="heur">[Visibility]</div> All four key metrics visible without scrolling on tablet landscape. System status is permanently visible.</div>
+      <div class="pc-item"><div class="heur">[JTBD alignment]</div> Directly serves Marcus's "scan everything fast" JTBD. Status check completion in under 60s is achievable.</div>
+      <div class="pc-item"><div class="heur">[Match]</div> The map-plus-table combination matches the mental model of a dispatcher or ops manager in any fleet-adjacent domain.</div>
+      <div class="pc-item"><div class="heur">[Aesthetic]</div> Data density is high but layout is structured — avoids the chaos of an undifferentiated feed.</div>
+    </div>
+    <div class="pc-col cons">
+      <h4>Cons</h4>
+      <div class="pc-item"><div class="heur">[Cognitive load]</div> Four KPIs + AI strip + map + table + chart is substantial. Without careful visual hierarchy implementation, this risks feeling overwhelming on first use.</div>
+      <div class="pc-item"><div class="heur">[Flexibility]</div> Fixed layout serves Marcus well but is a poor default for Sandra (regional, needs city comparisons) or David (needs headline numbers, not a table).</div>
+      <div class="pc-item"><div class="heur">[User control]</div> AI insight strip, if not carefully designed, can feel intrusive. Dismissal mechanism must be persistent, not a temporary close.</div>
+    </div>
+  </div>
+
+  <!-- PROBLEM FIT -->
+  <div class="problem-fit">
+    <div class="fit-label"><span class="fit-badge fit-strong">Strong fit</span></div>
+    <p>This direction directly addresses the brief's core problem — data scatter — by consolidating all four key metrics into one structured view. For Marcus's JTBD (scan the fleet, identify anomalies, take action), this is the most mature and direct solution. Fit degrades if the visual hierarchy is not executed precisely — data density is a double-edged sword. This is the strongest candidate for the MVP, as it can be built iteratively (KPI strip first, map second, AI strip third).</p>
+  </div>
+
+  <a href="#overview" class="back-link">← Back to overview</a>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════════════════ -->
+<!-- DIRECTION 02: Alert-First Feed -->
+<!-- ══════════════════════════════════════════ -->
+<section class="dir-section" id="d2">
+  <div class="dir-header">
+    <span class="d-num">Direction 02</span>
+    <h2>Alert-First Feed</h2>
+    <p>The page inverts the typical dashboard assumption. Instead of showing the whole fleet and asking Marcus to find problems, it leads with the problems — ranked by AI — and lets healthy fleet status recede to a summary strip. The bet: Marcus doesn't actually need to see 487 healthy trucks every morning. He needs to see the 13 that aren't.</p>
+    <div class="axes">
+      <span class="axis-tag">Mental model: Linear / Feed</span>
+      <span class="axis-tag">Paradigm: Notification-pulled</span>
+      <span class="axis-tag">Control: System-guided</span>
+      <span class="axis-tag">IA: Flat / prioritised</span>
+    </div>
+  </div>
+
+  <div class="ia-callout">
+    <h4>📐 IA Rationale</h4>
+    <p>This direction makes a deliberate <strong>figure-ground reversal</strong>: exceptions are figure, the healthy fleet is ground. The IA is intentionally flat — there is no hierarchy to navigate. Every item in the feed is an actionable unit. The AI's role is to do the ranking work that Marcus currently does manually (by opening multiple screens and comparing). The compact fleet health strip at the top gives Marcus the "all ok?" signal before the feed, so he knows whether the alerts below are exceptional or systemic. AI confidence scores and reasoning are surfaced inline — Marcus doesn't have to trust a black box.</p>
+  </div>
+
+  <!-- WIREFRAME -->
+  <div class="laptop-wrap">
+    <div class="laptop-label">Lo-fi wireframe · Primary screen: Alert-First Fleet Feed</div>
+    <div class="laptop-frame">
+      <div class="wf">
+        <div class="wf-nav">
+          <div class="wf-logo"></div>
+          <span class="wf-navlink active">[New Section]</span>
+          <span class="wf-navlink">[Reports]</span>
+          <span class="wf-navlink">[Trucks]</span>
+          <span class="wf-navlink">[Flavors]</span>
+          <div class="wf-spacer"></div>
+          <div class="wf-pill">[Filter] ▾</div>
+        </div>
+        <div class="wf-body">
+          <!-- Compact health strip -->
+          <div class="wf-kpi-row" style="margin-bottom:10px;">
+            <div class="wf-kpi" style="padding:7px 12px;">
+              <div class="kpi-label">Healthy</div>
+              <div class="kpi-val" style="font-size:14px;">487</div>
+            </div>
+            <div class="wf-kpi" style="padding:7px 12px;border:1px solid #aaa;">
+              <div class="kpi-label">Needs attention</div>
+              <div class="kpi-val" style="font-size:14px;">13</div>
+            </div>
+            <div class="wf-kpi" style="padding:7px 12px;">
+              <div class="kpi-label">Revenue today</div>
+              <div class="kpi-val" style="font-size:14px;">$48.2k</div>
+            </div>
+            <div class="wf-kpi" style="padding:7px 12px;">
+              <div class="kpi-label">Transactions</div>
+              <div class="kpi-val" style="font-size:14px;">3,841</div>
+            </div>
+            <div class="wf-btn primary" style="align-self:center;white-space:nowrap;">Fleet map →</div>
+          </div>
+
+          <!-- AI header -->
+          <div class="wf-ai-bar" style="margin-bottom:12px;">
+            <div class="ai-icon"></div>
+            <p><strong>[AI summary]</strong> 13 trucks need attention. Top priority: 3 idle trucks in Lincoln Park area — pattern suggests a local event blocking access. Suggested action: reroute to Wicker Park corridor.</p>
+            <div class="wf-btn primary">Take action</div>
+          </div>
+
+          <div class="wf-section-title">Action required · Ranked by AI priority</div>
+          <!-- Alert feed items -->
+          <div class="wf-alert-item" style="padding:12px 14px;border-left-width:4px;">
+            <div class="severity" style="width:10px;height:10px;"></div>
+            <div class="al-content">
+              <div class="al-title" style="font-size:11px;">#247 · Lincoln Park · Idle 3h · 0 sales today</div>
+              <div class="al-sub">Last GPS update 3h ago · Driver: [Name] · Not reachable</div>
+              <div class="wf-tag-row" style="margin-top:5px;">
+                <div class="wf-tag">AI: Revenue risk $800+</div>
+                <div class="wf-tag">Similar to: 4 past incidents</div>
+                <div class="wf-tag">Suggested: Call driver</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+              <div class="wf-btn primary">Call driver</div>
+              <div class="wf-btn">Reassign</div>
+            </div>
+          </div>
+
+          <div class="wf-alert-item" style="padding:12px 14px;border-left-width:4px;">
+            <div class="severity" style="width:10px;height:10px;"></div>
+            <div class="al-content">
+              <div class="al-title" style="font-size:11px;">#119 · Midtown · Off-route 45min · $320 today</div>
+              <div class="al-sub">Deviation: 2.1mi from assigned zone</div>
+              <div class="wf-tag-row" style="margin-top:5px;">
+                <div class="wf-tag">AI: Low urgency — driver may be exploring</div>
+                <div class="wf-tag">Suggested: Monitor</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+              <div class="wf-btn">View route</div>
+              <div class="wf-btn">Dismiss</div>
+            </div>
+          </div>
+
+          <div class="wf-alert-item" style="padding:12px 14px;border-left-width:4px;border-left-color:#bbb;">
+            <div class="severity" style="width:10px;height:10px;background:#bbb;"></div>
+            <div class="al-content">
+              <div class="al-title" style="font-size:11px;">#388 · Downtown · Low vanilla stock · $890 today</div>
+              <div class="al-sub">Est. 1.5h until sell-out at current rate</div>
+              <div class="wf-tag-row" style="margin-top:5px;">
+                <div class="wf-tag">AI: Schedule resupply in ~45min window</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+              <div class="wf-btn primary">Schedule resupply</div>
+            </div>
+          </div>
+
+          <div style="font-size:10px;color:#888;text-align:center;padding:10px;">
+            [+ 10 more alerts · Sort: AI priority ▾ · Filter by type ▾]
+          </div>
+
+          <!-- Resolved section -->
+          <div class="wf-section-title" style="margin-top:4px;">Resolved today · 7 items</div>
+          <div class="wf-row med"></div>
+          <div class="wf-row short"></div>
+        </div>
+      </div>
+    </div>
+    <div class="laptop-chin"></div>
+  </div>
+
+  <!-- KEY INTERACTIONS -->
+  <div class="ki-list">
+    <h4>Key Interactions</h4>
+    <ul>
+      <li>AI ranks the alert feed by estimated revenue impact + urgency. Marcus can re-sort manually (by type, by city, by time) but AI ranking is the default and the most useful starting point.</li>
+      <li>Each alert card includes AI-generated context: why it matters, what similar past incidents looked like, and a suggested action. Marcus can accept or override the suggestion.</li>
+      <li>Quick actions (Call driver, Reassign, Schedule resupply) are surfaced directly on the card — no navigation required to take common actions.</li>
+      <li>Dismissing an alert moves it to a "Monitored" state — not deleted. AI continues watching and will resurface if conditions worsen.</li>
+      <li>The compact health strip is always visible above the feed. Clicking "Fleet map →" opens a full-screen map overlay without leaving the overview.</li>
+    </ul>
+  </div>
+
+  <!-- RATIONALE -->
+  <div class="rationale">
+    <h4>Design Rationale</h4>
+    <div class="rationale-item"><div class="ri-label">📐 Layout / Structure</div><p>The figure-ground reversal is the core IA decision: <strong>exceptions lead, health recedes</strong>. This is deliberately different from Direction 01. The compact health strip (4 numbers) gives Marcus the "all ok?" confirmation in under 2 seconds, then the full page can be devoted to what actually requires his attention. The resolved section at the bottom closes the loop and gives Marcus a sense of daily progress.</p></div>
+    <div class="rationale-item"><div class="ri-label">🧠 Assumption</div><p>The AI ranking is useful enough to trust as default. This assumes a meaningful signal in the data (transaction rate, GPS movement, historic patterns) that the AI can use reliably. If AI ranking is poor quality, this direction fails badly — the user is forced to read a poorly sorted list with no visual anchor.</p></div>
+    <div class="rationale-item"><div class="ri-label">⚖️ Tradeoff</div><p>This direction <strong>sacrifices ambient fleet visibility</strong> for action focus. A manager who wants to understand the full shape of the fleet's day will not get that here. That's intentional — the bet is that Marcus's real job is resolving exceptions, not monitoring healthy trucks.</p></div>
+    <div class="rationale-item"><div class="ri-label">✂️ Intentionally Left Out</div><p><strong>Revenue charts and trend lines</strong> are not present on this screen. Revenue is summarised in the compact strip but not visualised. The implicit argument: if Marcus is looking at a revenue chart, he is not resolving the idle truck that's costing $800. Charts belong in reports, not in an action-first surface.</p></div>
+  </div>
+
+  <!-- PROS / CONS -->
+  <div class="pros-cons">
+    <div class="pc-col pros">
+      <h4>Pros</h4>
+      <div class="pc-item"><div class="heur">[JTBD alignment]</div> Directly answers "what needs my attention right now?" — Marcus's most urgent morning question. Eliminates the scanning step entirely.</div>
+      <div class="pc-item"><div class="heur">[Brief alignment]</div> Reduces context-switching to zero for anomaly detection — the brief's core pain point is addressed by leading with exceptions.</div>
+      <div class="pc-item"><div class="heur">[Error prevention]</div> Inline AI reasoning prevents Marcus from misreading an alert (e.g., mistaking "off-route" for a breakdown when the driver is just exploring). Confidence context reduces false positives.</div>
+      <div class="pc-item"><div class="heur">[Flexibility]</div> Quick-action buttons on each card make common ops actions (call, reassign, resupply) available without any navigation. High-efficiency for experienced users.</div>
+    </div>
+    <div class="pc-col cons">
+      <h4>Cons</h4>
+      <div class="pc-item"><div class="heur">[Visibility]</div> On a good day (0–2 alerts) the page is nearly empty. This can feel wrong — managers may doubt whether data is loading correctly when there's nothing to resolve.</div>
+      <div class="pc-item"><div class="heur">[Recognition]</div> The AI ranking is opaque by default. If Marcus disagrees with the AI's priority order frequently, trust erodes quickly and the whole direction's value proposition collapses.</div>
+      <div class="pc-item"><div class="heur">[Cognitive load]</div> Each alert card is dense (status, AI tags, actions). On a tablet with 13 alerts visible, the feed can feel heavy. Card design requires very careful typographic restraint.</div>
+    </div>
+  </div>
+
+  <!-- PROBLEM FIT -->
+  <div class="problem-fit">
+    <div class="fit-label"><span class="fit-badge fit-strong">Strong fit</span></div>
+    <p>This direction addresses the most acute version of Marcus's problem: not the absence of data, but the cognitive cost of finding problems within a sea of healthy trucks. The alert-first model is arguably higher impact than a dashboard because it eliminates the scanning step entirely. Fit is strong when alert volume is moderate (5–20/day) and AI ranking quality is high. Fit degrades on quiet days (empty feed feels broken) or if AI quality is poor. Best pursued in parallel with Direction 01 as a more opinionated, AI-dependent variant.</p>
+  </div>
+
+  <a href="#overview" class="back-link">← Back to overview</a>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════════════════ -->
+<!-- DIRECTION 03: AI Copilot Sidebar -->
+<!-- ══════════════════════════════════════════ -->
+<section class="dir-section" id="d3">
+  <div class="dir-header">
+    <span class="d-num">Direction 03</span>
+    <h2>AI Copilot Sidebar</h2>
+    <p>A conventional dashboard layout — KPI strip, chart, status table — augmented by a persistent AI assistant rail on the right. The AI doesn't replace the dashboard; it interprets it. Marcus sees the data and the AI's read on the data side by side. The bet: managers want to stay in control of what they look at, but want AI to do the "what does this mean?" work.</p>
+    <div class="axes">
+      <span class="axis-tag">Mental model: Spatial + Conversational</span>
+      <span class="axis-tag">Paradigm: Dashboard + Chat</span>
+      <span class="axis-tag">Control: Collaborative</span>
+      <span class="axis-tag">IA: Progressive disclosure</span>
+    </div>
+  </div>
+
+  <div class="ia-callout">
+    <h4>📐 IA Rationale</h4>
+    <p>The sidebar model separates <strong>data display from data interpretation</strong>. The left panel is a familiar dashboard — Marcus can ignore the AI entirely if he wants. The right AI rail offers a persistent layer of interpretation that updates contextually as Marcus interacts with the dashboard (e.g., clicking a city updates the AI's commentary for that city). This is an additive IA: the base dashboard works without AI, and AI deepens the value for users who engage with it. The progressive disclosure principle governs the sidebar — it starts with a summary and expands to detail only when requested.</p>
+  </div>
+
+  <!-- WIREFRAME -->
+  <div class="laptop-wrap">
+    <div class="laptop-label">Lo-fi wireframe · Primary screen: Dashboard + AI Copilot Rail</div>
+    <div class="laptop-frame">
+      <div class="wf">
+        <div class="wf-nav">
+          <div class="wf-logo"></div>
+          <span class="wf-navlink active">[New Section]</span>
+          <span class="wf-navlink">[Reports]</span>
+          <span class="wf-navlink">[Trucks]</span>
+          <span class="wf-navlink">[Flavors]</span>
+          <div class="wf-spacer"></div>
+          <div class="wf-pill">[City: All] ▾</div>
+        </div>
+        <div class="wf-body">
+          <div class="wf-sidebar-layout">
+            <!-- LEFT: main dashboard -->
+            <div>
+              <div class="wf-section-title">Fleet Overview · Live</div>
+              <div class="wf-kpi-row">
+                <div class="wf-kpi"><div class="kpi-label">Active</div><div class="kpi-val" style="font-size:15px;">487</div><div class="kpi-bar"><div style="width:97%;height:100%;background:#888;border-radius:2px;"></div></div></div>
+                <div class="wf-kpi"><div class="kpi-label">Revenue</div><div class="kpi-val" style="font-size:15px;">$48.2k</div><div class="kpi-bar"><div style="width:72%;height:100%;background:#888;border-radius:2px;"></div></div></div>
+                <div class="wf-kpi" style="border:1px solid #aaa;"><div class="kpi-label">Alerts</div><div class="kpi-val" style="font-size:15px;">13</div><div class="kpi-bar"><div style="width:26%;height:100%;background:#888;border-radius:2px;"></div></div></div>
+              </div>
+              <!-- Mini map -->
+              <div class="wf-map" style="height:130px;margin-bottom:10px;">[Live map]</div>
+              <!-- Truck table -->
+              <div class="wf-panel">
+                <div class="panel-title">Alert trucks · Top 5</div>
+                <div class="wf-alert-item"><div class="severity"></div><div class="al-content"><div class="al-title">#247 · Lincoln Park · Idle 3h</div><div class="al-sub">0 sales · Driver unresponsive</div></div><div class="al-action">→</div></div>
+                <div class="wf-alert-item"><div class="severity"></div><div class="al-content"><div class="al-title">#119 · Midtown · Off-route</div><div class="al-sub">45min deviation</div></div><div class="al-action">→</div></div>
+                <div class="wf-alert-item"><div class="severity" style="background:#bbb;"></div><div class="al-content"><div class="al-title">#388 · Downtown · Low stock</div><div class="al-sub">Vanilla · ~1.5h remaining</div></div><div class="al-action">→</div></div>
+                <div style="font-size:9px;color:#888;text-align:center;margin-top:6px;">[View all 13 alerts →]</div>
+              </div>
+              <!-- Revenue chart -->
+              <div class="wf-panel" style="margin-top:8px;">
+                <div class="panel-title">Revenue by hour</div>
+                <div style="display:flex;align-items:flex-end;gap:3px;height:32px;">
+                  <div style="flex:1;background:#ccc;height:60%;border-radius:2px 2px 0 0;"></div>
+                  <div style="flex:1;background:#bbb;height:45%;border-radius:2px 2px 0 0;"></div>
+                  <div style="flex:1;background:#ccc;height:80%;border-radius:2px 2px 0 0;"></div>
+                  <div style="flex:1;background:#ccc;height:100%;border-radius:2px 2px 0 0;"></div>
+                  <div style="flex:1;background:#d4d4d4;height:55%;border-radius:2px 2px 0 0;border:1px dashed #bbb;"></div>
+                  <div style="flex:1;background:#d4d4d4;height:35%;border-radius:2px 2px 0 0;border:1px dashed #bbb;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: AI Copilot rail -->
+            <div style="background:#e8e8e8;border-radius:8px;padding:12px;border:1px solid #ccc;display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:9px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.06em;">AI Copilot</div>
+
+              <div class="wf-chat-msg ai" style="max-width:100%;">
+                <div style="font-size:9px;color:#888;margin-bottom:3px;">Good morning, Marcus</div>
+                Fleet is 97% deployed. 13 alerts — 3 need urgent action. Revenue is tracking 12% above yesterday's open. Highlight: Lincoln Park cluster is unusual for a Tuesday.
+              </div>
+
+              <div style="font-size:9px;font-weight:700;color:#777;text-transform:uppercase;margin-top:4px;">Suggested actions</div>
+
+              <div class="wf-chat-panel">
+                <div style="font-size:9px;font-weight:700;color:#555;margin-bottom:4px;">🔴 Call #247 driver</div>
+                <div style="font-size:9px;color:#777;">Idle 3h. No GPS movement. Pattern matches 2 past breakdowns in this zone.</div>
+                <div style="display:flex;gap:5px;margin-top:6px;">
+                  <div class="wf-btn primary" style="font-size:8px;">Do it</div>
+                  <div class="wf-btn" style="font-size:8px;">Ignore</div>
+                </div>
+              </div>
+
+              <div class="wf-chat-panel">
+                <div style="font-size:9px;font-weight:700;color:#555;margin-bottom:4px;">🟡 Resupply #388 vanilla</div>
+                <div style="font-size:9px;color:#777;">Sell-through rate: will run out in ~90min. Nearest depot: 8min away.</div>
+                <div style="display:flex;gap:5px;margin-top:6px;">
+                  <div class="wf-btn primary" style="font-size:8px;">Schedule</div>
+                  <div class="wf-btn" style="font-size:8px;">Ignore</div>
+                </div>
+              </div>
+
+              <div style="font-size:9px;font-weight:700;color:#777;text-transform:uppercase;margin-top:4px;">Ask the AI</div>
+              <div class="wf-chat-input">
+                <span class="ci-placeholder">[Ask about any truck, city, or trend...]</span>
+                <div class="ci-btn">→</div>
+              </div>
+
+              <div style="font-size:8px;color:#999;text-align:center;margin-top:4px;">[3 more suggestions · See all]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="laptop-chin"></div>
+  </div>
+
+  <!-- KEY INTERACTIONS -->
+  <div class="ki-list">
+    <h4>Key Interactions</h4>
+    <ul>
+      <li>The AI rail updates contextually — clicking a truck in the left table causes the AI rail to shift focus to that truck's history and suggest next steps for it specifically.</li>
+      <li>"Ask the AI" input at the bottom of the rail allows free-form queries ("Why is Lincoln Park always slow on Tuesdays?"). AI responds inline in the rail without navigating away.</li>
+      <li>Suggested actions have one-tap execution ("Do it") with a confirmation toast. Actions taken via AI are logged in an audit trail.</li>
+      <li>The AI rail can be collapsed to a narrow icon strip for users who prefer working without it — restoring full-width dashboard layout.</li>
+      <li>The AI summarises the morning state proactively ("Good morning Marcus, here's what changed since yesterday") before any interaction, like a daily briefing.</li>
+    </ul>
+  </div>
+
+  <!-- RATIONALE -->
+  <div class="rationale">
+    <h4>Design Rationale</h4>
+    <div class="rationale-item"><div class="ri-label">📐 Layout / Structure</div><p>The 2-column split separates concerns: <strong>left is objective data, right is AI interpretation</strong>. This is an important trust design: Marcus can see the raw data that led to the AI's suggestion. If he disagrees, he has the evidence in front of him without having to ask for it. This avoids the "why is the AI saying this?" friction that kills trust in AI-native interfaces.</p></div>
+    <div class="rationale-item"><div class="ri-label">🧠 Assumption</div><p>Marcus will engage with the AI rail rather than treating it as noise. This assumption is stronger if the AI's early suggestions are demonstrably accurate — the first week of use is critical to building the habit. If the AI starts with poor suggestions, the rail will be immediately dismissed and never revisited.</p></div>
+    <div class="rationale-item"><div class="ri-label">⚖️ Tradeoff</div><p>The sidebar layout <strong>costs horizontal space</strong> — on a 12" tablet this is significant. The left dashboard has to sacrifice the map panel or reduce chart size to accommodate the AI rail. Considered making the AI rail an overlay/drawer instead — rejected because it loses the side-by-side comparison that makes the trust model work.</p></div>
+    <div class="rationale-item"><div class="ri-label">✂️ Intentionally Left Out</div><p>The AI rail does <strong>not have a persistent chat history visible</strong> — only the current session's conversation. Full history exists but is collapsed. The goal is to make the rail feel fresh and relevant to the current moment, not like a support ticket backlog.</p></div>
+  </div>
+
+  <!-- PROS / CONS -->
+  <div class="pros-cons">
+    <div class="pc-col pros">
+      <h4>Pros</h4>
+      <div class="pc-item"><div class="heur">[User control]</div> Marcus retains full control of the dashboard. The AI is advisory, not authoritative. Collapsible rail means power users aren't locked in.</div>
+      <div class="pc-item"><div class="heur">[Progressive disclosure]</div> AI suggestions are available but not forced. The dashboard works as a standalone product; AI deepens value for engaged users.</div>
+      <div class="pc-item"><div class="heur">[Consistency]</div> The base dashboard follows familiar patterns — low learning curve. AI layer can be introduced gradually as trust builds.</div>
+    </div>
+    <div class="pc-col cons">
+      <h4>Cons</h4>
+      <div class="pc-item"><div class="heur">[Aesthetic]</div> Two competing information surfaces risk visual competition. The layout requires strong typographic hierarchy to avoid feeling like "two apps glued together."</div>
+      <div class="pc-item"><div class="heur">[Cognitive load]</div> On tablet, the sidebar significantly reduces the dashboard's available space. Map panel is likely sacrificed, which weakens the ops manager use case.</div>
+      <div class="pc-item"><div class="heur">[Brief alignment]</div> This is a more cautious bet than D01 or D02 — it doesn't fully commit to either a strong dashboard or a strong AI experience. Risks being mediocre at both.</div>
+    </div>
+  </div>
+
+  <!-- PROBLEM FIT -->
+  <div class="problem-fit">
+    <div class="fit-label"><span class="fit-badge fit-partial">Partial fit</span></div>
+    <p>This direction solves the data-scatter problem adequately but is not the most opinionated answer to it. The AI layer is valuable, but the sidebar placement on tablet is a real constraint that limits the dashboard quality. Fit is strongest for desktop users (Sandra, David) where horizontal space is abundant. For Marcus on tablet, the sidebar competes with the map for real estate. Recommended as a strong consideration if the team wants to introduce AI gradually rather than committing to an AI-native model.</p>
+  </div>
+
+  <a href="#overview" class="back-link">← Back to overview</a>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════════════════ -->
+<!-- DIRECTION 04: Conversational AI (AI-Native) -->
+<!-- ══════════════════════════════════════════ -->
+<section class="dir-section" id="d4">
+  <div class="dir-header">
+    <span class="d-num">Direction 04</span>
+    <h2>Conversational AI — Fully AI-Native</h2>
+    <p>The entire Fleet Overview is a natural-language interface. There are no fixed dashboards — Marcus talks to the fleet, and the AI renders contextual data panels in response. Proactive alerts appear as AI messages, not notifications. The bet: at 500 trucks, the combinatorial space of possible questions is too large for any fixed dashboard to serve. Let Marcus ask what he actually needs, rather than scanning what the system decided to show him.</p>
+    <div class="axes">
+      <span class="axis-tag">Mental model: Conversational</span>
+      <span class="axis-tag">Paradigm: Chat + Dynamic rendering</span>
+      <span class="axis-tag">Control: AI-directed with user override</span>
+      <span class="axis-tag">IA: Flat / on-demand</span>
+      <span class="axis-tag">Trigger: Proactive + Reactive</span>
+    </div>
+  </div>
+
+  <div class="ia-callout">
+    <h4>📐 IA Rationale</h4>
+    <p>Traditional dashboards are <strong>answers to questions the designer anticipated</strong>. At 500 trucks across 33 cities, the space of meaningful questions is enormous — "which trucks near Wicker Park have sold less than $200 today?", "did we beat last Tuesday in Chicago?", "how many drivers have been idle more than 2 hours this week?" No fixed IA can surface all of these. Conversational AI collapses the IA into a single input — the question — and renders structure on demand. The IA cost is moved from the designer (predicting queries) to the system (interpreting intent). The risk is that this only works if the AI's understanding is robust enough to not frustrate. The proactive alert model ensures Marcus doesn't need to ask "is anything wrong?" — the AI tells him, unprompted, as a first message each session.</p>
+  </div>
+
+  <!-- WIREFRAME -->
+  <div class="laptop-wrap">
+    <div class="laptop-label">Lo-fi wireframe · Primary screen: Conversational Fleet Interface (AI-Native)</div>
+    <div class="laptop-frame">
+      <div class="wf">
+        <div class="wf-nav">
+          <div class="wf-logo"></div>
+          <span class="wf-navlink active">[Fleet]</span>
+          <span class="wf-navlink">[Reports]</span>
+          <span class="wf-navlink">[Trucks]</span>
+          <span class="wf-navlink">[Flavors]</span>
+          <div class="wf-spacer"></div>
+          <div class="wf-pill">Marcus · Chicago</div>
+        </div>
+        <div class="wf-body" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <!-- Chat column -->
+          <div>
+            <div class="wf-section-title">Fleet Assistant</div>
+            <div class="wf-chat">
+              <div class="wf-chat-msg ai">
+                <div style="font-size:9px;color:#888;margin-bottom:3px;">7:52am · Proactive brief</div>
+                Good morning Marcus. Fleet is 97% deployed. <strong>13 alerts</strong> need attention — top priority is a cluster of idle trucks in Lincoln Park. Revenue is tracking 12% above yesterday. Want me to walk you through the alerts?
+              </div>
+              <div class="wf-chat-msg user">Show me the Lincoln Park trucks</div>
+              <div class="wf-chat-msg ai">
+                3 trucks idle in Lincoln Park: #247 (3h, 0 sales), #312 (1.5h, $120), #408 (45min, $80). Pattern matches a recurring Tuesday issue — local farmers market blocks the usual spot. Recommend moving all three to Wicker Park corridor. Want me to draft a message to the drivers?
+              </div>
+              <!-- Inline rendered data card -->
+              <div class="wf-chat-panel">
+                <div style="font-size:9px;font-weight:700;color:#555;margin-bottom:6px;">[Lincoln Park trucks · Live data]</div>
+                <div class="wf-alert-item" style="padding:8px;"><div class="severity"></div><div class="al-content"><div class="al-title">#247 · Idle 3h · 0 sales</div></div><div class="wf-btn primary" style="font-size:8px;">Call</div></div>
+                <div class="wf-alert-item" style="padding:8px;"><div class="severity"></div><div class="al-content"><div class="al-title">#312 · Idle 1.5h · $120</div></div><div class="wf-btn" style="font-size:8px;">View</div></div>
+                <div class="wf-alert-item" style="padding:8px;"><div class="severity" style="background:#bbb;"></div><div class="al-content"><div class="al-title">#408 · Idle 45min · $80</div></div><div class="wf-btn" style="font-size:8px;">View</div></div>
+              </div>
+              <div class="wf-chat-msg user">Yes, draft the message</div>
+              <div class="wf-chat-msg ai">
+                Draft ready: <em>"Hi [Driver], your current spot seems slow today — we're seeing a pattern with the farmers market. Can you relocate to Wicker Park / Milwaukee Ave? Let me know when you're on the move."</em> Send to all 3?
+                <div style="display:flex;gap:5px;margin-top:6px;">
+                  <div class="wf-btn primary" style="font-size:8px;">Send to all 3</div>
+                  <div class="wf-btn" style="font-size:8px;">Edit first</div>
+                </div>
+              </div>
+            </div>
+            <div class="wf-chat-input" style="margin-top:8px;">
+              <span class="ci-placeholder">[Ask anything about the fleet...]</span>
+              <div class="ci-btn">Send</div>
+            </div>
+          </div>
+
+          <!-- Right: Dynamic panel column -->
+          <div>
+            <div class="wf-section-title">Live context</div>
+            <!-- Mini KPIs -->
+            <div class="wf-kpi-row" style="flex-wrap:wrap;">
+              <div class="wf-kpi" style="padding:7px;min-width:80px;"><div class="kpi-label">Active</div><div class="kpi-val" style="font-size:13px;">487</div></div>
+              <div class="wf-kpi" style="padding:7px;min-width:80px;border:1px solid #aaa;"><div class="kpi-label">Alerts</div><div class="kpi-val" style="font-size:13px;">13</div></div>
+              <div class="wf-kpi" style="padding:7px;min-width:80px;"><div class="kpi-label">Revenue</div><div class="kpi-val" style="font-size:13px;">$48k</div></div>
+            </div>
+            <!-- Map panel -->
+            <div class="wf-map" style="height:150px;margin-bottom:10px;">[Live map · Lincoln Park highlighted]</div>
+            <!-- Quick prompts -->
+            <div class="wf-section-title">Quick questions</div>
+            <div class="wf-tag-row" style="flex-direction:column;gap:6px;">
+              <div class="wf-panel" style="padding:8px;cursor:pointer;"><div style="font-size:10px;color:#555;">"Which trucks made the most revenue today?"</div></div>
+              <div class="wf-panel" style="padding:8px;cursor:pointer;"><div style="font-size:10px;color:#555;">"Show me all off-route trucks"</div></div>
+              <div class="wf-panel" style="padding:8px;cursor:pointer;"><div style="font-size:10px;color:#555;">"How's today vs last Tuesday?"</div></div>
+              <div class="wf-panel" style="padding:8px;cursor:pointer;"><div style="font-size:10px;color:#555;">"What's the fleet status in Midtown?"</div></div>
+            </div>
+            <!-- Recent actions -->
+            <div class="wf-section-title" style="margin-top:10px;">Actions taken this session</div>
+            <div class="wf-row short" style="margin-bottom:5px;"></div>
+            <div class="wf-row med"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="laptop-chin"></div>
+  </div>
+
+  <!-- KEY INTERACTIONS -->
+  <div class="ki-list">
+    <h4>Key Interactions</h4>
+    <ul>
+      <li>Each session opens with an AI-generated morning brief. Marcus doesn't need to ask "is anything wrong?" — the AI proactively surfaces the most important situation first.</li>
+      <li>Data panels render inline in the conversation as Marcus asks questions. Panels are persistent within the session and can be pinned to the right-side context column.</li>
+      <li>Quick-prompt suggestions are shown on the right panel, updated contextually based on current conversation. Reduces the "blank input" anxiety of conversational interfaces.</li>
+      <li>Actions (send message, schedule resupply, reassign truck) can be executed directly within the conversation — the AI handles the workflow, Marcus approves.</li>
+      <li>A live mini-KPI strip and map remain always visible in the right column as persistent orientation anchors — the one fixed element in an otherwise on-demand layout.</li>
+    </ul>
+  </div>
+
+  <!-- RATIONALE -->
+  <div class="rationale">
+    <h4>Design Rationale</h4>
+    <div class="rationale-item"><div class="ri-label">📐 Layout / Structure</div><p>The 2-column split — conversation on left, live context on right — gives the interface an anchor. <strong>The right column is the only fixed IA</strong>; everything else is generated on demand. This avoids the "empty room" feeling of a pure chat interface. The persistent KPI strip and map on the right ensure Marcus always has situational awareness even during a focused conversation about one truck.</p></div>
+    <div class="rationale-item"><div class="ri-label">🧠 Assumption</div><p>Marcus is comfortable expressing his needs in natural language, even if imprecise. This assumption is stronger for younger ops managers and weaker for those who prefer structured UIs. Quick-prompt suggestions are the mitigation — they model the language the system understands and lower the interaction barrier.</p></div>
+    <div class="rationale-item"><div class="ri-label">⚖️ Tradeoff</div><p>Fully conversational means <strong>no guaranteed data surface</strong>. If Marcus doesn't ask, he doesn't see. The proactive morning brief mitigates this, but there is an inherent risk that passive monitoring is weaker than a traditional dashboard. This direction prioritises depth of interaction over breadth of visibility.</p></div>
+    <div class="rationale-item"><div class="ri-label">✂️ Intentionally Left Out</div><p><strong>There is no traditional navigation structure</strong> within the Fleet section — no tabs for "Status", "Revenue", "Trucks". These concepts exist but are surfaced on demand via conversation. This is the most radical departure from the existing design system and will require strong AI reliability before this approach is viable.</p></div>
+  </div>
+
+  <!-- PROS / CONS -->
+  <div class="pros-cons">
+    <div class="pc-col pros">
+      <h4>Pros</h4>
+      <div class="pc-item"><div class="heur">[Flexibility]</div> Answers any question about the fleet — not just the ones the designer anticipated. Uniquely powerful at scale (500 trucks, 33 cities = enormous question space).</div>
+      <div class="pc-item"><div class="heur">[Brief alignment]</div> The proactive morning brief directly addresses the brief's finding: managers need to quickly navigate to critical metrics. The AI navigates for them.</div>
+      <div class="pc-item"><div class="heur">[JTBD alignment]</div> "React quickly to breakdowns" is served better by a conversational model (AI tells you) than a dashboard (you find it yourself).</div>
+    </div>
+    <div class="pc-col cons">
+      <h4>Cons</h4>
+      <div class="pc-item"><div class="heur">[Consistency]</div> Significant departure from existing design system patterns. High implementation cost and higher user education burden than dashboard directions.</div>
+      <div class="pc-item"><div class="heur">[Error prevention]</div> Misunderstood AI responses are invisible — if the AI gives a wrong answer to "show me idle trucks," Marcus may act on bad data without realising it.</div>
+      <div class="pc-item"><div class="heur">[Recognition]</div> No persistent structure to scan. New or infrequent users face a blank input with no clear starting point. Quick prompts help but don't fully solve discoverability.</div>
+      <div class="pc-item"><div class="heur">[Visibility]</div> System status is not persistently visible — requires asking. On a bad day when Marcus is stressed, the last thing he wants is to formulate a question.</div>
+    </div>
+  </div>
+
+  <!-- PROBLEM FIT -->
+  <div class="problem-fit">
+    <div class="fit-label"><span class="fit-badge fit-partial">Partial fit</span></div>
+    <p>This direction is the most ambitious and the highest-variance bet. It elegantly solves the combinatorial complexity of fleet oversight at scale — no fixed dashboard can ask as many questions as Marcus can. However, it requires AI reliability that may not be achievable in an MVP timeline, and represents a significant departure from the existing design system. Recommended as a 12–18 month vision direction rather than a near-term build. Worth prototyping to test with Marcus directly — if he responds positively to conversational navigation, it signals strong product-market fit for an AI-native future state.</p>
+  </div>
+
+  <a href="#overview" class="back-link">← Back to overview</a>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════════════════ -->
+<!-- DIRECTION 05: Truck-as-Object -->
+<!-- ══════════════════════════════════════════ -->
+<section class="dir-section" id="d5">
+  <div class="dir-header">
+    <span class="d-num">Direction 05</span>
+    <h2>Truck-as-Object</h2>
+    <p>The fleet is represented as a grid of truck cards — each truck is a first-class object with its own complete status. There are no aggregate metrics on the primary view. Marcus scans individual trucks, not totals. AI annotates each card with a risk signal — a single colour-coded score that tells Marcus how much attention this truck needs today.</p>
+    <div class="axes">
+      <span class="axis-tag">Mental model: Object-centric</span>
+      <span class="axis-tag">Paradigm: Grid / Gallery</span>
+      <span class="axis-tag">Control: User-directed</span>
+      <span class="axis-tag">IA: Flat</span>
+    </div>
+  </div>
+
+  <div class="ia-callout">
+    <h4>📐 IA Rationale</h4>
+    <p>Most fleet dashboards treat trucks as data points in a table. This direction treats each truck as a <strong>named entity with its own status narrative</strong>. The IA is radically flat — there is no hierarchy, no global-to-local drill-through. Every truck is a peer. This matches a mental model common in small fleet operations ("how is my fleet?") and scales surprisingly well because the AI attention score effectively creates a prioritised ordering without requiring Marcus to navigate a hierarchy. The grid naturally supports filtering (show only alert trucks) which collapses 500 cards to 13 — the same scope as Direction 02, but arrived at differently. The bet: treating trucks as individual objects rather than rows in a table creates more emotional salience and faster pattern recognition.</p>
+  </div>
+
+  <!-- WIREFRAME -->
+  <div class="laptop-wrap">
+    <div class="laptop-label">Lo-fi wireframe · Primary screen: Truck Object Grid (filtered to alerts)</div>
+    <div class="laptop-frame">
+      <div class="wf">
+        <div class="wf-nav">
+          <div class="wf-logo"></div>
+          <span class="wf-navlink active">[New Section]</span>
+          <span class="wf-navlink">[Reports]</span>
+          <span class="wf-navlink">[Trucks]</span>
+          <span class="wf-navlink">[Flavors]</span>
+          <div class="wf-spacer"></div>
+          <div class="wf-pill">[City: All] ▾</div>
+        </div>
+        <div class="wf-body">
+          <!-- Filter + AI strip -->
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div class="wf-section-title" style="margin-bottom:0;">Fleet · 500 trucks</div>
+            <div class="wf-spacer"></div>
+            <div class="wf-tag">All</div>
+            <div class="wf-tag" style="background:#bbb;color:#444;">Alerts (13)</div>
+            <div class="wf-tag">Active</div>
+            <div class="wf-tag">Idle</div>
+            <div class="wf-tag">Off-route</div>
+            <div style="font-size:9px;color:#888;">Sort: AI risk ▾</div>
+          </div>
+
+          <!-- AI summary bar -->
+          <div class="wf-ai-bar" style="margin-bottom:12px;">
+            <div class="ai-icon"></div>
+            <p><strong>[AI]</strong> 13 trucks flagged today. Lincoln Park pattern suggests event blockage — 3 trucks affected. 1 truck (#247) has no GPS movement for 3h, likely mechanical. Remaining 9 alerts are low urgency.</p>
+            <div class="wf-btn primary">Take bulk action</div>
+          </div>
+
+          <!-- Truck grid - alert trucks shown -->
+          <div class="wf-truck-grid" style="grid-template-columns:repeat(5,1fr);">
+
+            <div class="wf-truck-card flagged" style="border-left-color:#888;">
+              <div class="tc-id">#247</div>
+              <div style="font-size:8px;color:#555;font-weight:700;">IDLE · 3H</div>
+              <div class="tc-status">Lincoln Park</div>
+              <div class="tc-bar"><div style="width:0%;height:100%;background:#888;border-radius:2px;"></div></div>
+              <div style="font-size:8px;color:#777;">$0 today</div>
+              <div style="font-size:8px;color:#888;background:#d8d8d8;border-radius:3px;padding:2px 4px;margin-top:2px;">AI: Likely breakdown</div>
+              <div class="wf-btn primary" style="margin-top:4px;text-align:center;font-size:8px;">Call driver</div>
+            </div>
+
+            <div class="wf-truck-card flagged" style="border-left-color:#888;">
+              <div class="tc-id">#119</div>
+              <div style="font-size:8px;color:#555;font-weight:700;">OFF-ROUTE</div>
+              <div class="tc-status">Midtown</div>
+              <div class="tc-bar"><div style="width:40%;height:100%;background:#999;border-radius:2px;"></div></div>
+              <div style="font-size:8px;color:#777;">$320 today</div>
+              <div style="font-size:8px;color:#888;background:#d8d8d8;border-radius:3px;padding:2px 4px;margin-top:2px;">AI: Low urgency</div>
+              <div class="wf-btn" style="margin-top:4px;text-align:center;font-size:8px;">Monitor</div>
+            </div>
+
+            <div class="wf-truck-card flagged" style="border-left-color:#bbb;">
+              <div class="tc-id">#388</div>
+              <div style="font-size:8px;color:#555;font-weight:700;">LOW STOCK</div>
+              <div class="tc-status">Downtown</div>
+              <div class="tc-bar"><div style="width:70%;height:100%;background:#999;border-radius:2px;"></div></div>
+              <div style="font-size:8px;color:#777;">$890 today</div>
+              <div style="font-size:8px;color:#888;background:#d8d8d8;border-radius:3px;padding:2px 4px;margin-top:2px;">AI: Resupply in 45min</div>
+              <div class="wf-btn" style="margin-top:4px;text-align:center;font-size:8px;">Schedule</div>
+            </div>
+
+            <div class="wf-truck-card flagged" style="border-left-color:#bbb;">
+              <div class="tc-id">#312</div>
+              <div style="font-size:8px;color:#555;font-weight:700;">IDLE · 1.5H</div>
+              <div class="tc-status">Lincoln Park</div>
+              <div class="tc-bar"><div style="width:15%;height:100%;background:#999;border-radius:2px;"></div></div>
+              <div style="font-size:8px;color:#777;">$120 today</div>
+              <div style="font-size:8px;color:#888;background:#d8d8d8;border-radius:3px;padding:2px 4px;margin-top:2px;">AI: Reroute suggested</div>
+              <div class="wf-btn" style="margin-top:4px;text-align:center;font-size:8px;">Reroute</div>
+            </div>
+
+            <div class="wf-truck-card flagged" style="border-left-color:#bbb;">
+              <div class="tc-id">#408</div>
+              <div style="font-size:8px;color:#555;font-weight:700;">IDLE · 45MIN</div>
+              <div class="tc-status">Lincoln Park</div>
+              <div class="tc-bar"><div style="width:10%;height:100%;background:#999;border-radius:2px;"></div></div>
+              <div style="font-size:8px;color:#777;">$80 today</div>
+              <div style="font-size:8px;color:#888;background:#d8d8d8;border-radius:3px;padding:2px 4px;margin-top:2px;">AI: Monitor</div>
+              <div class="wf-btn" style="margin-top:4px;text-align:center;font-size:8px;">View</div>
+            </div>
+
+          </div>
+
+          <div style="font-size:9px;color:#888;text-align:center;padding:6px 0;">[+ 8 more alert trucks · Showing 5 of 13]</div>
+
+          <!-- Healthy trucks collapsed -->
+          <div class="wf-panel" style="padding:10px 14px;display:flex;align-items:center;gap:10px;">
+            <div style="flex:1;font-size:10px;color:#666;font-weight:700;">487 healthy trucks · All active · Revenue tracking normally</div>
+            <div class="wf-btn" style="font-size:9px;">Show all trucks ▾</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="laptop-chin"></div>
+  </div>
+
+  <!-- KEY INTERACTIONS -->
+  <div class="ki-list">
+    <h4>Key Interactions</h4>
+    <ul>
+      <li>By default, the grid shows only alert trucks (sorted by AI risk score). Healthy trucks are collapsed into a summary bar below. Marcus can expand to see all 500.</li>
+      <li>Each truck card has a single primary action surfaced by AI (Call driver, Reroute, Schedule resupply). Secondary actions available on hover/tap expand.</li>
+      <li>Cards support multi-select for bulk actions — e.g., select all 3 Lincoln Park trucks and send a group rerouting message.</li>
+      <li>Clicking a truck card expands it to a full-width detail view (not a new page) — showing today's route, transaction history, driver contact, and AI's full reasoning for the risk score.</li>
+      <li>The filter strip at the top allows instant switching between All / Alerts / Active / Idle / Off-route — the grid re-renders without page navigation.</li>
+    </ul>
+  </div>
+
+  <!-- RATIONALE -->
+  <div class="rationale">
+    <h4>Design Rationale</h4>
+    <div class="rationale-item"><div class="ri-label">📐 Layout / Structure</div><p>The grid-with-collapse model solves the 500-truck scale problem directly: <strong>healthy trucks are hidden by default, not because they don't exist, but because they don't need Marcus's attention</strong>. The IA is radically flat — no global metrics, no hierarchy — which means there's less cognitive work to arrive at the truck that needs action. The AI risk score is the implicit sorting mechanism.</p></div>
+    <div class="rationale-item"><div class="ri-label">🧠 Assumption</div><p>Marcus thinks about individual trucks more than aggregate metrics. This assumption holds for a hands-on ops manager who knows his fleet personally (and at 500 trucks, he may not). If Marcus thinks in aggregate terms first ("how many are idle?") and individual truck terms second, this direction requires him to change his mental model.</p></div>
+    <div class="rationale-item"><div class="ri-label">⚖️ Tradeoff</div><p>Object-centric IA <strong>sacrifices trend and aggregate insight</strong>. There is no revenue chart, no by-city comparison, no temporal view. This is a pure action surface, not an analytics surface. This makes it excellent for Marcus but poor for Sandra or David, who need cross-fleet comparison.</p></div>
+    <div class="rationale-item"><div class="ri-label">✂️ Intentionally Left Out</div><p><strong>There is no map</strong> in this direction. Geographic context is implied by the city label on each card, but there is no spatial overview. The bet is that the card grid's groupability (filter by city) provides sufficient geographic disambiguation for most use cases.</p></div>
+  </div>
+
+  <!-- PROS / CONS -->
+  <div class="pros-cons">
+    <div class="pc-col pros">
+      <h4>Pros</h4>
+      <div class="pc-item"><div class="heur">[Cognitive load]</div> Only 13 cards visible on a quiet alert day. Cognitive load is proportional to actual fleet health — the busier the fleet is with issues, the more cards appear.</div>
+      <div class="pc-item"><div class="heur">[Recognition]</div> Each card is a complete, scannable unit. Marcus doesn't need to hold context from a table row while looking for the action button elsewhere on screen.</div>
+      <div class="pc-item"><div class="heur">[JTBD alignment]</div> Bulk actions (multi-select, group message) support the "reroute cluster of trucks" use case that the Lincoln Park scenario requires — something no table or feed direction handles as elegantly.</div>
+    </div>
+    <div class="pc-col cons">
+      <h4>Cons</h4>
+      <div class="pc-item"><div class="heur">[Visibility]</div> No aggregate metrics on the primary view. Marcus has no way to know if "13 alerts" is a normal day or a crisis day without external context.</div>
+      <div class="pc-item"><div class="heur">[Brief alignment]</div> Revenue flow and transactions per truck are present on each card, but there is no fleet-wide revenue view. The brief specifically calls this out as a required metric for the overview.</div>
+      <div class="pc-item"><div class="heur">[Consistency]</div> Cards with micro-data and inline actions are a new pattern for the Wheely design system (which currently uses table rows and separate detail pages). Requires significant component work.</div>
+    </div>
+  </div>
+
+  <!-- PROBLEM FIT -->
+  <div class="problem-fit">
+    <div class="fit-label"><span class="fit-badge fit-partial">Partial fit</span></div>
+    <p>This direction is strong for the anomaly-detection half of Marcus's JTBD but weak for the aggregate visibility half (revenue flow, fleet-wide status). The card model is intuitive and action-oriented, but omitting global metrics violates the brief's explicit requirement for revenue flow in the overview. Fit improves if a compact KPI strip is added above the grid — which would make this direction a hybrid of D01 and D05. Worth exploring as a combined approach, or as the interaction model for the drill-through detail state within Direction 01.</p>
+  </div>
+
+  <a href="#overview" class="back-link">← Back to overview</a>
+</section>
+
+<hr class="divider">
+
+<!-- ══════════════════════════════════════════ -->
+<!-- COMPARISON SUMMARY -->
+<!-- ══════════════════════════════════════════ -->
+<section class="comparison" id="comparison">
+  <h2>Comparison Summary</h2>
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>Direction</th>
+        <th>Mental Model</th>
+        <th>Interaction Paradigm</th>
+        <th>Locus of Control</th>
+        <th>AI Role</th>
+        <th>Problem Fit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01 · Mission Control</td>
+        <td>Spatial</td>
+        <td>Dashboard</td>
+        <td>User-directed</td>
+        <td>Inline advisory</td>
+        <td><span class="fit-badge fit-strong">Strong</span></td>
+      </tr>
+      <tr>
+        <td>02 · Alert-First Feed</td>
+        <td>Linear / Feed</td>
+        <td>Notification-pulled</td>
+        <td>System-guided</td>
+        <td>Ranked prioritisation + reasoning</td>
+        <td><span class="fit-badge fit-strong">Strong</span></td>
+      </tr>
+      <tr>
+        <td>03 · AI Copilot Sidebar</td>
+        <td>Spatial + Conversational</td>
+        <td>Dashboard + Chat</td>
+        <td>Collaborative</td>
+        <td>Persistent interpreter + advisor</td>
+        <td><span class="fit-badge fit-partial">Partial</span></td>
+      </tr>
+      <tr>
+        <td>04 · Conversational AI</td>
+        <td>Conversational</td>
+        <td>Chat + Dynamic rendering</td>
+        <td>AI-directed</td>
+        <td>Full interface layer</td>
+        <td><span class="fit-badge fit-partial">Partial</span></td>
+      </tr>
+      <tr>
+        <td>05 · Truck-as-Object</td>
+        <td>Object-centric</td>
+        <td>Grid / Gallery</td>
+        <td>User-directed</td>
+        <td>Per-card risk scoring</td>
+        <td><span class="fit-badge fit-partial">Partial</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="rec-card">
+    <h3>🎯 Recommendation</h3>
+    <p><strong>For the MVP: Direction 01 (Mission Control) with the alert card pattern from Direction 05.</strong> D01 directly and completely addresses every explicit requirement in the brief — four metric surfaces, tablet-ready, real-time data, existing design system compatible. The AI inline strip from D01 is the safest AI integration: advisory, dismissable, single-insight-at-a-time. This minimises AI quality risk while still differentiating the product. Incorporating D05's truck card pattern for the detail drawer (when a map pin or table row is tapped) avoids the need for a full-page navigation and is a natural extension of the existing card-based design system.</p>
+    <p><strong>If constraints are tight (MVP lens): Build D01 without the AI strip first.</strong> KPI strip + map + alert table is a complete, valuable product. AI can be layered in as a phase 2 enhancement once the data pipeline is validated. The AI strip is the highest-risk component of D01 — removing it reduces scope without gutting the core value proposition.</p>
+    <p><strong>Most experimental / long-bet: Direction 04 (Conversational AI).</strong> This is the right 18-month vision direction if Wheely&amp;Ice is building toward an AI-native operations platform. The proactive brief model is compelling and directly addresses Marcus's JTBD. Run a short prototype test with Marcus — if he naturally reaches for the chat input rather than hunting through the conversation for relevant panels, the direction has legs.</p>
+    <p><strong>Next steps:</strong> (1) Validate the D01 IA with Marcus using a clickable prototype — specifically test whether the map earns its space vs. a second chart. (2) Run a 1-week pilot of the alert-first feed model (D02) with a subset of ops managers to measure alert resolution speed vs. baseline. (3) Explore combining D02's AI-ranked feed as the default state of D01's truck table — this would be a hybrid that captures the best of both strong-fit directions.</p>
+  </div>
+</section>
+
+</div><!-- /page -->
+</body>
+</html>

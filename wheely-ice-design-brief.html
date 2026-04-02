@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wheely&amp;Ice — Fleet Overview Dashboard · Design Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-primary: #0f1117;
+    --bg-secondary: #1a1d27;
+    --bg-card: #1e2130;
+    --bg-elevated: #252840;
+    --border: #2e3150;
+    --border-subtle: #232640;
+    --text-primary: #e8eaf6;
+    --text-secondary: #9196b3;
+    --text-muted: #5c6080;
+    --accent-purple: #7c6af7;
+    --accent-blue: #4a9eff;
+    --accent-teal: #2dd4bf;
+    --accent-green: #4ade80;
+    --accent-yellow: #fbbf24;
+    --accent-red: #f87171;
+    --accent-orange: #fb923c;
+    --tag-bg: #2a2d45;
+    --tag-text: #9196b3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0;
+    width: 240px;
+    height: 100vh;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-subtle);
+    padding: 28px 0;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 16px;
+  }
+  .nav-brand .logo { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .nav-brand .sub  { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  nav a {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 20px;
+    font-size: 12.5px; font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 0;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  nav a:hover { background: var(--bg-elevated); color: var(--text-primary); }
+  nav a .num { color: var(--text-muted); font-size: 10px; font-weight: 600; width: 16px; flex-shrink: 0; }
+
+  /* ── Main ── */
+  main { margin-left: 240px; padding: 56px 56px 100px; max-width: 1000px; width: 100%; }
+
+  .hero { margin-bottom: 56px; }
+  .hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+  .hero h1 span { color: var(--accent-teal); }
+  .hero p { margin-top: 10px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; max-width: 600px; }
+  .hero-meta { display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap; }
+  .hero-meta span { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .hero-meta span strong { color: var(--text-secondary); font-weight: 500; }
+
+  /* ── Section ── */
+  section { margin-bottom: 72px; scroll-margin-top: 40px; }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .section-header .icon { font-size: 20px; }
+  .section-header h2 { font-size: 20px; font-weight: 700; }
+  .section-header .snum { font-size: 11px; font-weight: 700; color: var(--accent-purple); background: rgba(124,106,247,0.12); padding: 2px 8px; border-radius: 20px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+  /* ── Source tags ── */
+  .source-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
+  .source-tag.research    { background: rgba(45,212,191,0.12); color: var(--accent-teal); }
+  .source-tag.inferred    { background: rgba(251,191,36,0.12);  color: var(--accent-yellow); }
+  .source-tag.assumed     { background: rgba(251,146,60,0.12);  color: var(--accent-orange); }
+  .source-tag.stakeholder { background: rgba(74,158,255,0.12);  color: var(--accent-blue); }
+  .source-tag.web-research{ background: rgba(124,106,247,0.12); color: var(--accent-purple); }
+
+  /* ── Persona cards ── */
+  .persona-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+    border-left-width: 4px;
+  }
+  .persona-card h3 { font-size: 15px; font-weight: 700; }
+  .persona-card .role { font-size: 12px; color: var(--text-muted); margin-top: 2px; margin-bottom: 14px; }
+  .persona-card .quote { font-size: 13px; font-style: italic; color: var(--text-secondary); background: var(--bg-elevated); border-radius: 8px; padding: 10px 14px; margin-top: 14px; }
+  .persona-card ul { padding-left: 16px; }
+  .persona-card li { font-size: 13px; color: var(--text-secondary); margin-bottom: 5px; line-height: 1.5; }
+  .persona-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 10px 0 6px; }
+
+  /* ── Storyboard ── */
+  .storyboard { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+  .story-frame {
+    min-width: 150px; max-width: 160px; flex-shrink: 0;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .story-frame .frame-num {
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; margin-bottom: 10px; flex-shrink: 0;
+  }
+  .story-frame .frame-icon { font-size: 26px; margin-bottom: 8px; }
+  .story-frame h4 { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .story-frame p  { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+  .arrow { display: flex; align-items: center; color: var(--text-muted); font-size: 18px; flex-shrink: 0; align-self: center; }
+
+  /* ── User journey ── */
+  .journey-step {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px;
+    margin-bottom: 4px; display: grid; grid-template-columns: 180px 1fr 1fr; gap: 20px; align-items: start;
+  }
+  .journey-step .step-name { font-size: 13px; font-weight: 700; }
+  .journey-step .step-need { font-size: 12.5px; color: var(--text-secondary); }
+  .journey-step .step-pain { font-size: 12.5px; color: var(--accent-red); }
+  .journey-label { display: grid; grid-template-columns: 180px 1fr 1fr; gap: 20px; padding: 0 22px 10px; }
+  .journey-label span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+  .journey-connector { text-align: center; color: var(--text-muted); font-size: 18px; line-height: 1; margin: 2px 0; }
+  .edge-case { background: rgba(248,113,113,0.07); border: 1px solid rgba(248,113,113,0.25); border-radius: 10px; padding: 14px 20px; margin: 12px 0; }
+  .edge-case h4 { font-size: 12px; font-weight: 700; color: var(--accent-red); margin-bottom: 4px; }
+  .edge-case p  { font-size: 12.5px; color: var(--text-secondary); }
+
+  /* ── Hypotheses ── */
+  .hypothesis {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 12px;
+  }
+  .hypothesis p { font-size: 13.5px; line-height: 1.7; color: var(--text-secondary); }
+  .hypothesis p strong { color: var(--text-primary); }
+
+  /* ── Uncertainties ── */
+  .uncertainty-group { margin-bottom: 20px; }
+  .uncertainty-group h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 10px; }
+  .uncertainty-group ul { padding-left: 16px; }
+  .uncertainty-group li { font-size: 13px; color: var(--text-secondary); margin-bottom: 7px; line-height: 1.6; }
+
+  /* ── Risks ── */
+  .risk-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+  .risk-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 0 14px 8px; text-align: left; }
+  .risk-table td { background: var(--bg-card); border: 1px solid var(--border); padding: 14px; font-size: 13px; color: var(--text-secondary); }
+  .risk-table td:first-child { border-radius: 8px 0 0 8px; color: var(--text-primary); font-weight: 500; }
+  .risk-table td:last-child  { border-radius: 0 8px 8px 0; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+  .badge.H { background: rgba(248,113,113,0.15); color: var(--accent-red); }
+  .badge.M { background: rgba(251,191,36,0.15);  color: var(--accent-yellow); }
+  .badge.L { background: rgba(74,222,128,0.15);  color: var(--accent-green); }
+
+  /* ── User stories ── */
+  .story-group { margin-bottom: 20px; }
+  .story-group h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-blue); margin-bottom: 10px; border-left: 3px solid var(--accent-blue); padding-left: 10px; }
+  .user-story { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .user-story .us-id { font-size: 10px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+
+  /* ── 2x2 Matrix ── */
+  .matrix-wrap { position: relative; }
+  .matrix-svg-wrap { width: 100%; max-width: 600px; margin: 0 auto; }
+
+  /* ── MVP Rec ── */
+  .mvp-card {
+    background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(74,158,255,0.08));
+    border: 1px solid rgba(45,212,191,0.3);
+    border-radius: 12px; padding: 24px;
+    margin-top: 24px;
+  }
+  .mvp-card h3 { font-size: 15px; font-weight: 700; color: var(--accent-teal); margin-bottom: 12px; }
+  .mvp-card p  { font-size: 13.5px; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ── Research supplement ── */
+  .research-supplement {
+    background: rgba(124,106,247,0.06); border: 1px solid rgba(124,106,247,0.2); border-radius: 10px; padding: 16px 20px; margin: 16px 0;
+  }
+  .research-supplement h4 { font-size: 12px; font-weight: 700; color: var(--accent-purple); margin-bottom: 8px; }
+  .research-supplement p  { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ── Metrics ── */
+  .metric-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .metric-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .metric-item .m-icon { font-size: 20px; margin-bottom: 8px; }
+  .metric-item h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .metric-item p  { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+  p { line-height: 1.7; font-size: 14px; color: var(--text-secondary); }
+  strong { color: var(--text-primary); }
+
+  @media (max-width: 768px) {
+    nav { display: none; }
+    main { margin-left: 0; padding: 32px 20px 80px; }
+    .journey-step, .journey-label { grid-template-columns: 1fr; }
+    .storyboard { flex-direction: column; }
+    .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<nav>
+  <div class="nav-brand">
+    <div class="logo">🍦 Wheely&amp;Ice</div>
+    <div class="sub">Fleet Overview · Design Brief</div>
+  </div>
+  <a href="#problem"><span class="num">01</span> Problem Statement</a>
+  <a href="#personas"><span class="num">02</span> Personas</a>
+  <a href="#outcomes"><span class="num">03</span> Business Outcomes</a>
+  <a href="#context"><span class="num">04</span> Context Setting</a>
+  <a href="#hypotheses"><span class="num">05</span> Hypotheses</a>
+  <a href="#storyboard"><span class="num">06</span> UX Storyboard</a>
+  <a href="#journey"><span class="num">07</span> User Journey</a>
+  <a href="#uncertainties"><span class="num">08</span> Open Uncertainties</a>
+  <a href="#risks"><span class="num">09</span> Risks</a>
+  <a href="#stories"><span class="num">10</span> User Stories</a>
+  <a href="#matrix"><span class="num">11</span> Prioritisation &amp; MVP</a>
+</nav>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main>
+
+  <div class="hero">
+    <h1>Fleet Overview Dashboard<br/><span>Wheely&amp;Ice · Design Brief</span></h1>
+    <p>A new dedicated section of the Wheely&amp;Ice web application, giving fleet managers instant access to truck movement, statuses, revenue flow, and per-truck transactions — all from one place.</p>
+    <div class="hero-meta">
+      <span>📅 <strong>Version 1.0</strong></span>
+      <span>🎯 <strong>Discovery Phase</strong></span>
+      <span>🏙️ <strong>33 cities · 500+ trucks</strong></span>
+      <span>👥 <strong>3 manager personas</strong></span>
+    </div>
+  </div>
+
+  <!-- ══ 01 PROBLEM STATEMENT ══ -->
+  <section id="problem">
+    <div class="section-header">
+      <span class="icon">🎯</span>
+      <h2>Problem Statement</h2>
+      <span class="snum">01</span>
+    </div>
+    <div class="card">
+      <p>Fleet managers at Wheely&amp;Ice — spanning operations, regional, and executive roles — currently have no single place to monitor the four metrics that matter most in daily operations: <strong>truck movement, truck status, revenue flow, and transactions per truck.</strong> <span class="source-tag research">📋 From brief</span> With over 500 trucks across 33 cities, critical signals are scattered across separate modules (tracking, performance, inventory, reports), forcing managers to context-switch constantly and stitch data together manually. <span class="source-tag inferred">💡 Inferred</span> This fragmentation slows decision-making, increases the risk of missed alerts, and prevents managers from quickly escalating issues or navigating to the right detailed report. <span class="source-tag web-research">🔍 Web research</span> Recent user studies confirmed this need, yet no consolidated overview section exists today. <span class="source-tag research">📋 From brief</span> The result is a web application that holds all the right data, but delivers it in a way that forces the wrong behaviour: hunting instead of deciding.</p>
+    </div>
+  </section>
+
+  <!-- ══ 02 PERSONAS ══ -->
+  <section id="personas">
+    <div class="section-header">
+      <span class="icon">👥</span>
+      <h2>Personas</h2>
+      <span class="snum">02</span>
+    </div>
+    <p style="margin-bottom:20px;">All three personas were identified as primary users of equal importance. <span class="source-tag research">📋 From brief</span> Individual persona detail is <span class="source-tag inferred">💡 Inferred</span> from the brief context and supplemented by fleet management industry research.</p>
+    <div class="card-grid">
+
+      <div class="persona-card" style="border-left-color: var(--accent-teal);">
+        <h3>Marcus</h3>
+        <div class="role">Fleet / Operations Manager · Chicago HQ</div>
+        <div class="persona-label">Goals</div>
+        <ul>
+          <li>Know where every truck is and whether it's active at a glance</li>
+          <li>React quickly to breakdowns or stalled trucks</li>
+          <li>Ensure daily inventory is replenished before peak hours</li>
+        </ul>
+        <div class="persona-label">Frustrations</div>
+        <ul>
+          <li>Has to open 3–4 different screens to get a full picture</li>
+          <li>No alert system tells him when a truck goes dark or stops selling</li>
+          <li>Reports require manual export — too slow for daily use</li>
+        </ul>
+        <div class="persona-label">Behaviours</div>
+        <ul>
+          <li>Checks the app first thing every morning and during lunch</li>
+          <li>Frequently on a tablet while moving around depots</li>
+          <li>Prefers visual status cues over raw numbers</li>
+        </ul>
+        <div class="quote">"I need a mission control — not a filing cabinet."</div>
+      </div>
+
+      <div class="persona-card" style="border-left-color: var(--accent-blue);">
+        <h3>Sandra</h3>
+        <div class="role">Regional Manager · Oversees 8 cities</div>
+        <div class="persona-label">Goals</div>
+        <ul>
+          <li>Compare performance across cities to spot underperformers</li>
+          <li>Identify which trucks and drivers drive the most revenue</li>
+          <li>Ensure regional KPIs are on track against monthly targets</li>
+        </ul>
+        <div class="persona-label">Frustrations</div>
+        <ul>
+          <li>Custom reports take time to build and often arrive too late</li>
+          <li>Difficult to drill from region-level data down to individual trucks</li>
+          <li>Revenue data and truck movement are siloed — no connection</li>
+        </ul>
+        <div class="persona-label">Behaviours</div>
+        <ul>
+          <li>Uses the app predominantly on desktop, mid-morning</li>
+          <li>Relies heavily on charts and trend lines</li>
+          <li>Shares screenshots with her director to communicate status</li>
+        </ul>
+        <div class="quote">"I manage 8 cities. I can't afford to dig for data — it has to come to me."</div>
+      </div>
+
+      <div class="persona-card" style="border-left-color: var(--accent-purple);">
+        <h3>David</h3>
+        <div class="role">Business Owner / Executive · National</div>
+        <div class="persona-label">Goals</div>
+        <ul>
+          <li>Understand overall revenue trends at a glance</li>
+          <li>Identify the highest-performing cities and trucks</li>
+          <li>Make fast capital decisions (add trucks, pull from city, etc.)</li>
+        </ul>
+        <div class="persona-label">Frustrations</div>
+        <ul>
+          <li>Operational data is too granular for his level of review</li>
+          <li>No high-level summary forces him into the same detailed UI as ops teams</li>
+          <li>No forecasting or trend context alongside raw numbers</li>
+        </ul>
+        <div class="persona-label">Behaviours</div>
+        <ul>
+          <li>Dips in briefly — 5–10 min sessions, primarily mobile</li>
+          <li>Wants big numbers, directional arrows, and exception flags</li>
+          <li>Delegates follow-up to regional managers</li>
+        </ul>
+        <div class="quote">"Give me the headline. I'll ask questions if I need the detail."</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ 03 BUSINESS OUTCOMES ══ -->
+  <section id="outcomes">
+    <div class="section-header">
+      <span class="icon">📈</span>
+      <h2>Business Outcomes &amp; Success Metrics</h2>
+      <span class="snum">03</span>
+    </div>
+    <div class="metric-list">
+      <div class="metric-item">
+        <div class="m-icon">⚡</div>
+        <h4>Faster incident response</h4>
+        <p>Reduce time-to-action on truck issues (breakdown, idle, off-route) from current baseline. <span class="source-tag inferred">💡 Inferred</span></p>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">📊</div>
+        <h4>Fewer context switches</h4>
+        <p>Reduce the number of screens managers visit to complete a daily status check. Target: ≤ 2 screens. <span class="source-tag inferred">💡 Inferred</span></p>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">💰</div>
+        <h4>Revenue visibility</h4>
+        <p>All three personas can identify top and bottom performing trucks by revenue within one click. <span class="source-tag research">📋 From brief</span></p>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">🗺️</div>
+        <h4>Fleet coverage clarity</h4>
+        <p>Managers can confirm all expected trucks are active and on-route in under 60 seconds. <span class="source-tag inferred">💡 Inferred</span></p>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">📱</div>
+        <h4>Mobile task completion</h4>
+        <p>Operations managers can complete a full status check on tablet without switching to desktop. <span class="source-tag assumed">⚠️ Assumed</span></p>
+      </div>
+      <div class="metric-item">
+        <div class="m-icon">🔁</div>
+        <h4>Increased report engagement</h4>
+        <p>Overview section becomes the primary entry point to detailed reports (measured via navigation analytics). <span class="source-tag inferred">💡 Inferred</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 04 CONTEXT ══ -->
+  <section id="context">
+    <div class="section-header">
+      <span class="icon">🌍</span>
+      <h2>Context Setting</h2>
+      <span class="snum">04</span>
+    </div>
+    <div class="card">
+      <p>Wheely&amp;Ice operates in the mobile food vending space with a fleet-based delivery model — closer in operational DNA to last-mile logistics than a traditional restaurant chain. <span class="source-tag research">📋 From brief</span> At 500+ trucks across 33 cities, it has reached a scale where informal monitoring (phone calls, spreadsheets, manual check-ins) breaks down. This is the inflection point at which fleet management platforms in adjacent industries — delivery, transit, field services — typically invest in consolidated command-centre UIs. <span class="source-tag web-research">🔍 Web research</span></p>
+    </div>
+
+    <div class="research-supplement">
+      <h4>🔍 Research Supplement — Fleet Dashboard Industry Patterns</h4>
+      <p>Across fleet management platforms (logistics, food distribution, field services), the dominant pattern at this scale is a <strong>three-layer information architecture</strong>: a top-level KPI strip (counts, totals, status flags), a live map or status grid, and a tabular drill-down to individual assets. Research from fleet UX case studies confirms that the single biggest pain point at this scale is <strong>data fragmentation</strong> — managers spending 15–25 hours per week manually consolidating data from siloed systems. The most effective solutions prioritise role-based views, progressive disclosure (overview → detail), and real-time alert surfacing rather than passive reporting. Mobile-responsive design is non-negotiable: field-adjacent managers consistently check dashboards from tablets while moving. <em>[Based on: Hicron Software, Smashing Magazine UX Strategies, Fleet Management Weekly, Heavy Vehicle Inspection research — treated as contextual assumptions, not confirmed Wheely&amp;Ice findings.]</em></p>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <p>The Wheely&amp;Ice web app already covers tracking, driver performance, inventory, and reporting as separate modules. <span class="source-tag research">📋 From brief</span> The new Fleet Overview section is not a replacement — it is a <strong>synthesis layer</strong> that aggregates the most critical signals from those modules and provides fast-path navigation into them. It must integrate with an existing design system to maintain product coherence. <span class="source-tag stakeholder">👥 Stakeholder input</span> Real-time data is available, which enables live status, live revenue, and live map features rather than batch-updated snapshots. <span class="source-tag stakeholder">👥 Stakeholder input</span></p>
+    </div>
+  </section>
+
+  <!-- ══ 05 HYPOTHESES ══ -->
+  <section id="hypotheses">
+    <div class="section-header">
+      <span class="icon">💡</span>
+      <h2>Hypotheses</h2>
+      <span class="snum">05</span>
+    </div>
+
+    <div class="hypothesis">
+      <p><strong>H1 — Consolidation reduces friction.</strong><br/>
+      We believe <strong>aggregating truck movement, status, revenue, and transaction data into a single overview section</strong> for <strong>all three manager personas</strong> will <strong>reduce daily context-switching and speed up incident response</strong>, because the primary blocker today is information scatter, not information absence. <span class="source-tag research">📋 From brief</span></p>
+    </div>
+
+    <div class="hypothesis">
+      <p><strong>H2 — Role-based defaults improve relevance.</strong><br/>
+      We believe <strong>surfacing role-appropriate defaults</strong> (city-level for regional managers, fleet-wide for executives, individual-truck for ops managers) will <strong>increase daily active use of the new section</strong>, because a generic one-size view forces each persona to filter before they can start work. <span class="source-tag inferred">💡 Inferred from personas</span></p>
+    </div>
+
+    <div class="hypothesis">
+      <p><strong>H3 — Real-time status flags prevent revenue loss.</strong><br/>
+      We believe <strong>surfacing real-time truck anomalies (idle too long, off-route, no sales in 2h) as proactive alerts</strong> for <strong>Operations Managers</strong> will <strong>reduce the number of missed issues that result in lost revenue</strong>, because passive monitoring at scale is too slow to catch short-duration problems. <span class="source-tag web-research">🔍 Web research</span></p>
+    </div>
+
+    <div class="hypothesis">
+      <p><strong>H4 — Overview as entry point increases report depth.</strong><br/>
+      We believe <strong>making the Fleet Overview the primary navigation entry point into detailed reports</strong> will <strong>increase the frequency of managers drilling into granular performance data</strong>, because the current reports section lacks the contextual hooks that prompt curiosity and follow-through. <span class="source-tag inferred">💡 Inferred</span></p>
+    </div>
+  </section>
+
+  <!-- ══ 06 STORYBOARD ══ -->
+  <section id="storyboard">
+    <div class="section-header">
+      <span class="icon">🎬</span>
+      <h2>UX Storyboard</h2>
+      <span class="snum">06</span>
+    </div>
+    <p style="margin-bottom:20px;">Protagonist: <strong>Marcus</strong> (Operations Manager), Monday morning shift start.</p>
+    <div class="storyboard">
+
+      <div class="story-frame">
+        <div class="frame-num" style="background:rgba(124,106,247,0.15);color:var(--accent-purple);">1</div>
+        <div class="frame-icon">⏰</div>
+        <h4>Monday 7:45am</h4>
+        <p>Marcus gets in early. 500 trucks should be hitting the streets. He opens the Wheely&amp;Ice app on his tablet.</p>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="story-frame">
+        <div class="frame-num" style="background:rgba(248,113,113,0.15);color:var(--accent-red);">2</div>
+        <div class="frame-icon">😤</div>
+        <h4>The Hunt</h4>
+        <p>He checks Tracking, then Performance, then flips to Reports to find revenue. Three tabs open. Still no clear picture.</p>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="story-frame">
+        <div class="frame-num" style="background:rgba(74,158,255,0.15);color:var(--accent-blue);">3</div>
+        <div class="frame-icon">✨</div>
+        <h4>Fleet Overview</h4>
+        <p>A new "Fleet Overview" item appears in the nav. Marcus taps it — a single screen loads with all four key metrics up front.</p>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="story-frame">
+        <div class="frame-num" style="background:rgba(251,191,36,0.15);color:var(--accent-yellow);">4</div>
+        <div class="frame-icon">🚨</div>
+        <h4>Alert Spotted</h4>
+        <p>A status badge shows truck #247 as "Idle 3h — no sales." Marcus taps it. He sees last location, last transaction, driver contact.</p>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="story-frame">
+        <div class="frame-num" style="background:rgba(45,212,191,0.15);color:var(--accent-teal);">5</div>
+        <div class="frame-icon">📞</div>
+        <h4>Action Taken</h4>
+        <p>He contacts the driver directly via the linked driver profile. Issue resolved — truck relocated to a busier spot within 20 min.</p>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="story-frame">
+        <div class="frame-num" style="background:rgba(74,222,128,0.15);color:var(--accent-green);">6</div>
+        <div class="frame-icon">📊</div>
+        <h4>Confident Start</h4>
+        <p>Fleet overview shows all trucks active and revenue tracking above Monday baseline. Marcus heads to a depot meeting, tablet in hand.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ 07 USER JOURNEY ══ -->
+  <section id="journey">
+    <div class="section-header">
+      <span class="icon">🗺️</span>
+      <h2>User Journey / Flow</h2>
+      <span class="snum">07</span>
+    </div>
+    <p style="margin-bottom:20px;">Happy path: <strong>Marcus (Ops Manager)</strong> opens Fleet Overview → identifies underperforming truck → drills to detailed report.</p>
+
+    <div class="journey-label">
+      <span>Step</span>
+      <span>User Need</span>
+      <span>Pain Point (Current)</span>
+    </div>
+
+    <div class="journey-step">
+      <div><div class="step-name">1. Open the app</div></div>
+      <div class="step-need">See the current state of the fleet at a glance</div>
+      <div class="step-pain">No single entry point — must decide where to start</div>
+    </div>
+    <div class="journey-connector">↓</div>
+
+    <div class="journey-step">
+      <div><div class="step-name">2. Land on Fleet Overview</div></div>
+      <div class="step-need">Quickly scan KPIs: active trucks, revenue, alerts</div>
+      <div class="step-pain">Overview doesn't exist — must navigate to separate modules</div>
+    </div>
+    <div class="journey-connector">↓</div>
+
+    <div class="journey-step">
+      <div><div class="step-name">3. Spot an anomaly</div></div>
+      <div class="step-need">Identify a truck that is underperforming or idle</div>
+      <div class="step-pain">No alert surface — anomalies go unnoticed until EOD reports</div>
+    </div>
+    <div class="journey-connector">↓</div>
+
+    <div class="edge-case">
+      <h4>⚠️ Edge Case A — Data unavailable</h4>
+      <p>Real-time data feed for a city goes stale (connectivity loss). System must flag the affected trucks as "Data unavailable" rather than showing last-known state as current, to avoid false confidence. Show a banner with the last-updated timestamp and affected city count.</p>
+    </div>
+
+    <div class="journey-step">
+      <div><div class="step-name">4. Tap truck / alert</div></div>
+      <div class="step-need">See contextual detail: location, last sale, driver info</div>
+      <div class="step-pain">No drill-through — must manually search in a separate screen</div>
+    </div>
+    <div class="journey-connector">↓</div>
+
+    <div class="journey-step">
+      <div><div class="step-name">5. Navigate to detail report</div></div>
+      <div class="step-need">Open the full performance or transaction report for that truck</div>
+      <div class="step-pain">No contextual link from status to report — requires manual navigation</div>
+    </div>
+    <div class="journey-connector">↓</div>
+
+    <div class="edge-case">
+      <h4>⚠️ Edge Case B — Insufficient permissions</h4>
+      <p>Some managers have city-scoped access and attempt to view a truck from another region. The detail view should surface a clear "Access restricted" state with guidance on who to contact, rather than a blank screen or generic error.</p>
+    </div>
+
+    <div class="journey-step">
+      <div><div class="step-name">6. Take action</div></div>
+      <div class="step-need">Contact driver, reassign route, or flag for follow-up</div>
+      <div class="step-pain">Actions are in a different part of the app — no quick-action shortcut</div>
+    </div>
+    <div class="journey-connector">↓</div>
+
+    <div class="journey-step">
+      <div><div class="step-name">7. Return to overview</div></div>
+      <div class="step-need">Confirm the issue is resolved and resume monitoring</div>
+      <div class="step-pain">No "back to overview" — must re-navigate from scratch</div>
+    </div>
+  </section>
+
+  <!-- ══ 08 UNCERTAINTIES ══ -->
+  <section id="uncertainties">
+    <div class="section-header">
+      <span class="icon">❓</span>
+      <h2>Open Uncertainties</h2>
+      <span class="snum">08</span>
+    </div>
+    <div class="card">
+      <div class="uncertainty-group">
+        <h4>👤 User Uncertainty</h4>
+        <ul>
+          <li>How do the three manager types actually differ in their daily workflows? Do they access the same sections, or is there already implicit role-separation in how they navigate today?</li>
+          <li>What is the current baseline for time-to-detect a truck anomaly? This is needed to measure improvement.</li>
+          <li>Do managers want to take actions (contact driver, reassign route) from the overview, or just diagnose and then go elsewhere?</li>
+          <li>Is mobile use primarily consumption (read) or do managers need to take actions from mobile/tablet?</li>
+        </ul>
+      </div>
+      <div class="uncertainty-group">
+        <h4>⚙️ Technical Uncertainty</h4>
+        <ul>
+          <li>What is the latency and reliability of the real-time data feed? Are there cities or times of day where data is less reliable?</li>
+          <li>Does the existing design system have components for live status indicators, map embeds, and alert badges, or will new patterns need to be created?</li>
+          <li>Is the existing reporting module API-queryable from a new overview section, or does data need to be re-fetched independently?</li>
+        </ul>
+      </div>
+      <div class="uncertainty-group">
+        <h4>🏢 Business Uncertainty</h4>
+        <ul>
+          <li>Should the overview be one universal view or role-gated (different defaults per user type)? This has significant IA implications.</li>
+          <li>Are there KPIs not mentioned in the brief (e.g. ice cream flavour sell-through rates, weather correlation) that managers would want on the overview?</li>
+          <li>What is the intended release timeline and phasing? Does the overview launch with all four metric surfaces, or in stages?</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 09 RISKS ══ -->
+  <section id="risks">
+    <div class="section-header">
+      <span class="icon">⚠️</span>
+      <h2>Risks</h2>
+      <span class="snum">09</span>
+    </div>
+    <p style="margin-bottom:16px;">If this project were to fail, the most likely reasons would be:</p>
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th>Risk</th>
+          <th>Likelihood</th>
+          <th>Impact</th>
+          <th>Mitigation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Overview becomes a dumping ground — too many metrics added over time, recreating the fragmentation it was meant to solve</td>
+          <td><span class="badge H">H</span></td>
+          <td><span class="badge H">H</span></td>
+          <td>Define a strict "≤ 6 KPIs on overview" rule in the design system. Treat all additions as a deliberate trade-off requiring sign-off.</td>
+        </tr>
+        <tr>
+          <td>Real-time data latency or outages create false confidence in stale data, leading managers to miss issues</td>
+          <td><span class="badge M">M</span></td>
+          <td><span class="badge H">H</span></td>
+          <td>Always display last-updated timestamps. Design explicit stale-data states with visual differentiation from live data.</td>
+        </tr>
+        <tr>
+          <td>One-size UI fails all three personas — no one finds it optimal because it tries to serve everyone equally</td>
+          <td><span class="badge H">H</span></td>
+          <td><span class="badge M">M</span></td>
+          <td>Introduce role-based default filters from day one. Design the layout so it scans well at both summary and detail levels.</td>
+        </tr>
+        <tr>
+          <td>Mobile/tablet experience is deprioritised during implementation, leaving field managers without a usable on-the-go version</td>
+          <td><span class="badge M">M</span></td>
+          <td><span class="badge H">H</span></td>
+          <td>Mandate mobile-first wireframe sign-off before desktop design begins. Test on real tablets, not just responsive browser sims.</td>
+        </tr>
+        <tr>
+          <td>Conflict with existing design system slows delivery — new patterns (live status, alert badges) not available in component library</td>
+          <td><span class="badge M">M</span></td>
+          <td><span class="badge M">M</span></td>
+          <td>Audit the design system early. Identify gaps and propose new components in parallel with overview design, not after.</td>
+        </tr>
+        <tr>
+          <td>Lack of drill-through linkage means the overview is used as a summary but not as an entry point to reports, limiting depth of impact</td>
+          <td><span class="badge M">M</span></td>
+          <td><span class="badge M">M</span></td>
+          <td>Define contextual navigation patterns (truck card → truck report) as part of the design scope, not a "phase 2" feature.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══ 10 USER STORIES ══ -->
+  <section id="stories">
+    <div class="section-header">
+      <span class="icon">📝</span>
+      <h2>High-Level User Stories</h2>
+      <span class="snum">10</span>
+    </div>
+
+    <div class="story-group">
+      <h4>Fleet Status Overview</h4>
+      <div class="user-story"><div class="us-id">US-01</div>As an Operations Manager, I want to see the current active/inactive/alert status of all trucks on a single screen so that I can identify issues without navigating between modules.</div>
+      <div class="user-story"><div class="us-id">US-02</div>As any manager, I want a live count of active trucks vs. expected trucks so that I can instantly know if the fleet is fully deployed.</div>
+    </div>
+
+    <div class="story-group">
+      <h4>Revenue &amp; Transaction Monitoring</h4>
+      <div class="user-story"><div class="us-id">US-03</div>As a Regional Manager, I want to see today's revenue totals per city and per truck so that I can identify which areas are over- or under-performing vs. target.</div>
+      <div class="user-story"><div class="us-id">US-04</div>As a Business Owner, I want to see a fleet-wide revenue summary with a trend indicator (vs. yesterday / last week) so that I can make a quick directional assessment without reading a full report.</div>
+    </div>
+
+    <div class="story-group">
+      <h4>Truck Detail &amp; Drill-Through</h4>
+      <div class="user-story"><div class="us-id">US-05</div>As an Operations Manager, I want to tap a truck on the overview and see its last known location, last transaction time, current driver, and today's sales so that I can assess an issue in one step.</div>
+      <div class="user-story"><div class="us-id">US-06</div>As any manager, I want a "View full report" link from each truck's detail panel so that I can navigate directly into the relevant report without searching the reports module manually.</div>
+    </div>
+
+    <div class="story-group">
+      <h4>Alerts &amp; Anomaly Detection</h4>
+      <div class="user-story"><div class="us-id">US-07</div>As an Operations Manager, I want the overview to surface trucks that have been idle for more than a configurable threshold (e.g., 2 hours with no sales) so that I am proactively notified without having to spot it manually.</div>
+    </div>
+
+    <div class="story-group">
+      <h4>Mobile &amp; Responsive Access</h4>
+      <div class="user-story"><div class="us-id">US-08</div>As an Operations Manager, I want the Fleet Overview to be fully usable on a tablet (12" screen) so that I can monitor the fleet while moving around depots without needing a laptop.</div>
+    </div>
+
+    <div class="story-group">
+      <h4>Filtering &amp; Scope</h4>
+      <div class="user-story"><div class="us-id">US-09</div>As a Regional Manager, I want to filter the overview by city or region so that I see only the trucks relevant to my area of responsibility.</div>
+    </div>
+  </section>
+
+  <!-- ══ 11 MATRIX & MVP ══ -->
+  <section id="matrix">
+    <div class="section-header">
+      <span class="icon">🎯</span>
+      <h2>Impact / Feasibility Prioritisation &amp; MVP</h2>
+      <span class="snum">11</span>
+    </div>
+    <p style="margin-bottom:20px;">Stories plotted by estimated business impact vs. implementation feasibility (given real-time data is available and an existing design system exists). <span class="source-tag assumed">⚠️ Assumed</span></p>
+
+    <div class="matrix-svg-wrap">
+      <svg viewBox="0 0 560 420" xmlns="http://www.w3.org/2000/svg" width="100%">
+        <!-- Background quadrants -->
+        <rect x="60" y="20" width="230" height="185" rx="8" fill="rgba(74,222,128,0.05)" stroke="rgba(74,222,128,0.15)" stroke-width="1"/>
+        <rect x="295" y="20" width="230" height="185" rx="8" fill="rgba(74,158,255,0.05)" stroke="rgba(74,158,255,0.1)" stroke-width="1"/>
+        <rect x="60" y="210" width="230" height="185" rx="8" fill="rgba(251,191,36,0.05)" stroke="rgba(251,191,36,0.1)" stroke-width="1"/>
+        <rect x="295" y="210" width="230" height="185" rx="8" fill="rgba(248,113,113,0.05)" stroke="rgba(248,113,113,0.1)" stroke-width="1"/>
+
+        <!-- Quadrant labels -->
+        <text x="75" y="38" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="rgba(74,222,128,0.7)">HIGH IMPACT · HIGH FEASIBILITY</text>
+        <text x="310" y="38" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="rgba(74,158,255,0.7)">HIGH IMPACT · LOW FEASIBILITY</text>
+        <text x="75" y="228" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="rgba(251,191,36,0.7)">LOW IMPACT · HIGH FEASIBILITY</text>
+        <text x="310" y="228" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="rgba(248,113,113,0.6)">LOW IMPACT · LOW FEASIBILITY</text>
+
+        <!-- Axes labels -->
+        <text x="290" y="415" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#5c6080">← Lower Feasibility · Higher Feasibility →</text>
+        <text x="14" y="210" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#5c6080" transform="rotate(-90,14,210)">← Lower Impact · Higher Impact →</text>
+
+        <!-- Story bubbles — Q1 (high impact, high feasibility) -->
+        <!-- US-01 -->
+        <circle cx="140" cy="110" r="24" fill="rgba(74,222,128,0.15)" stroke="rgba(74,222,128,0.5)" stroke-width="1.5"/>
+        <text x="140" y="107" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#4ade80">US-01</text>
+        <text x="140" y="119" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Status</text>
+        <text x="140" y="129" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Overview</text>
+
+        <!-- US-02 -->
+        <circle cx="220" cy="140" r="24" fill="rgba(74,222,128,0.15)" stroke="rgba(74,222,128,0.5)" stroke-width="1.5"/>
+        <text x="220" y="137" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#4ade80">US-02</text>
+        <text x="220" y="149" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Active</text>
+        <text x="220" y="159" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Count</text>
+
+        <!-- US-03 -->
+        <circle cx="175" cy="75" r="24" fill="rgba(74,222,128,0.15)" stroke="rgba(74,222,128,0.5)" stroke-width="1.5"/>
+        <text x="175" y="72" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#4ade80">US-03</text>
+        <text x="175" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Revenue</text>
+        <text x="175" y="94" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">per City</text>
+
+        <!-- US-08 (mobile) -->
+        <circle cx="100" cy="170" r="24" fill="rgba(74,222,128,0.15)" stroke="rgba(74,222,128,0.5)" stroke-width="1.5"/>
+        <text x="100" y="167" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#4ade80">US-08</text>
+        <text x="100" y="179" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Mobile</text>
+        <text x="100" y="189" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Access</text>
+
+        <!-- Q2 (high impact, lower feasibility) -->
+        <!-- US-07 alerts -->
+        <circle cx="370" cy="90" r="24" fill="rgba(74,158,255,0.12)" stroke="rgba(74,158,255,0.4)" stroke-width="1.5"/>
+        <text x="370" y="87" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#4a9eff">US-07</text>
+        <text x="370" y="99" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Anomaly</text>
+        <text x="370" y="109" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Alerts</text>
+
+        <!-- US-04 exec revenue -->
+        <circle cx="460" cy="130" r="24" fill="rgba(74,158,255,0.12)" stroke="rgba(74,158,255,0.4)" stroke-width="1.5"/>
+        <text x="460" y="127" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#4a9eff">US-04</text>
+        <text x="460" y="139" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Exec</text>
+        <text x="460" y="149" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Revenue</text>
+
+        <!-- Q3 (low impact, high feasibility) -->
+        <!-- US-09 filter -->
+        <circle cx="160" cy="310" r="24" fill="rgba(251,191,36,0.10)" stroke="rgba(251,191,36,0.35)" stroke-width="1.5"/>
+        <text x="160" y="307" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#fbbf24">US-09</text>
+        <text x="160" y="319" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">City</text>
+        <text x="160" y="329" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Filter</text>
+
+        <!-- US-06 drill-through -->
+        <circle cx="235" cy="265" r="24" fill="rgba(251,191,36,0.10)" stroke="rgba(251,191,36,0.35)" stroke-width="1.5"/>
+        <text x="235" y="262" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#fbbf24">US-06</text>
+        <text x="235" y="274" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Report</text>
+        <text x="235" y="284" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Link</text>
+
+        <!-- US-05 truck detail -->
+        <circle cx="105" cy="250" r="24" fill="rgba(251,191,36,0.10)" stroke="rgba(251,191,36,0.35)" stroke-width="1.5"/>
+        <text x="105" y="247" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="#fbbf24">US-05</text>
+        <text x="105" y="259" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Truck</text>
+        <text x="105" y="269" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9196b3">Detail</text>
+
+        <!-- Axes lines -->
+        <line x1="60" y1="205" x2="525" y2="205" stroke="#2e3150" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="292" y1="20" x2="292" y2="395" stroke="#2e3150" stroke-width="1" stroke-dasharray="4,3"/>
+      </svg>
+    </div>
+
+    <!-- MVP Recommendation -->
+    <div class="mvp-card">
+      <h3>🚀 MVP Recommendation</h3>
+      <p>The MVP should ship <strong>US-01, US-02, US-03, and US-08</strong> as its core — these four stories sit in the high-impact / high-feasibility quadrant and together deliver the single consolidated view that user research identified as the primary need. Fleet status at a glance (US-01, US-02) and real-time revenue by city (US-03) represent the "mission control" value proposition. Mobile responsiveness (US-08) is non-negotiable given that operations managers are confirmed tablet users.</p>
+      <p style="margin-top:12px;"><strong>Phase 2 (post-MVP):</strong> Add US-05 (truck detail panel) and US-06 (direct report links) to turn the overview from a read-only dashboard into an action entry point. These are high-feasibility and meaningfully extend the workflow.</p>
+      <p style="margin-top:12px;"><strong>Phase 3 / future:</strong> US-07 (proactive anomaly alerts) and US-04 (executive revenue summary with trends) are high-impact but require either more product design work (alert thresholds, notification system) or role-based view architecture. US-09 (city filter) can slot into any phase as a low-effort enhancement.</p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

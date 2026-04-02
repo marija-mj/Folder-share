@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Wheely&Ice · Conversational Fleet Overview — Wireframe Flow</title>
+<style>
+:root{
+  --bg:#0d0f18;--bg2:#13161f;--bg3:#1a1d2a;--bg4:#20243a;
+  --border:#252840;--border2:#1e2135;
+  --text:#e2e4f0;--text2:#7c82a8;--text3:#454870;
+  --purple:#7c6af7;--blue:#4a9eff;--teal:#2dd4bf;
+  --green:#4ade80;--yellow:#fbbf24;--red:#f87171;--orange:#fb923c;
+  --wf:#f2f3f5;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;}
+
+/* ── Sticky nav ── */
+.site-nav{position:sticky;top:0;z-index:300;background:rgba(13,15,24,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border2);padding:0 40px;display:flex;align-items:center;height:52px;gap:0;}
+.site-nav .brand{font-size:14px;font-weight:800;color:var(--text);margin-right:24px;letter-spacing:-.3px;}
+.site-nav .brand span{color:var(--teal);}
+.site-nav a{font-size:12px;font-weight:600;color:var(--text2);text-decoration:none;padding:0 14px;height:52px;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;}
+.site-nav a:hover{color:var(--text);border-bottom-color:var(--purple);}
+.site-nav .spacer{flex:1;}
+.site-nav .badge{font-size:10px;font-weight:700;background:rgba(124,106,247,.15);color:var(--purple);padding:3px 10px;border-radius:20px;}
+
+/* ── Page ── */
+.page{max-width:1400px;margin:0 auto;padding:48px 40px 100px;}
+
+/* ── Hero ── */
+.hero{margin-bottom:56px;}
+.hero .eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--purple);margin-bottom:12px;}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.2;}
+.hero h1 em{color:var(--teal);font-style:normal;}
+.hero p{margin-top:10px;font-size:14px;color:var(--text2);max-width:640px;line-height:1.7;}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.chip{font-size:11px;font-weight:600;background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:4px 12px;border-radius:20px;}
+
+/* ── Screen wrapper ── */
+.screen{margin-bottom:80px;scroll-margin-top:64px;}
+.screen-header{margin-bottom:20px;}
+.screen-header .s-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:6px;}
+.screen-header h2{font-size:20px;font-weight:800;letter-spacing:-.3px;}
+.screen-header p{font-size:13px;color:var(--text2);margin-top:6px;max-width:700px;line-height:1.7;}
+.screen-header .ia-note{background:rgba(74,158,255,.07);border:1px solid rgba(74,158,255,.18);border-radius:8px;padding:12px 16px;margin-top:14px;font-size:12.5px;color:var(--text2);line-height:1.6;}
+.screen-header .ia-note strong{color:var(--blue);}
+
+/* ── Laptop mockup ── */
+.mockup-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px;}
+.mockup-top{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.mockup-top .dot{width:10px;height:10px;border-radius:50%;background:var(--bg4);}
+.mockup-top .url{flex:1;background:var(--bg4);border-radius:6px;height:26px;margin:0 12px;}
+.laptop{border:2px solid #2a2d3e;border-radius:10px;overflow:hidden;background:var(--wf);}
+.chin{height:16px;background:#dde0e8;border-top:1px solid #c8ccda;display:flex;align-items:center;justify-content:center;}
+.chin::after{content:'';width:48px;height:5px;background:#c0c4d0;border-radius:3px;}
+
+/* ── Annotations ── */
+.annotations{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+.ann{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.ann .a-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.ann p{font-size:12.5px;color:var(--text2);line-height:1.6;}
+.ann.layout .a-label{color:var(--purple);}
+.ann.ia .a-label{color:var(--blue);}
+.ann.ai .a-label{color:var(--teal);}
+.ann.edge .a-label{color:var(--orange);}
+.ann.decision .a-label{color:var(--yellow);}
+
+/* ── Divider ── */
+hr{border:none;border-top:1px solid var(--border2);margin:60px 0;}
+
+/* ════════════════════════════════
+   WIREFRAME ELEMENTS — grayscale
+   ════════════════════════════════ */
+.wf{font-family:system-ui,-apple-system,sans-serif;background:var(--wf);color:#333;}
+
+/* WF Nav */
+.wf-nav{background:#d4d7e0;padding:10px 18px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #bcc0ce;}
+.wf-logo{width:30px;height:30px;background:#aaa;border-radius:50%;}
+.wf-navitem{font-size:11px;color:#666;font-weight:500;}
+.wf-navitem.active{color:#222;font-weight:700;border-bottom:2px solid #555;padding-bottom:1px;}
+.wf-spacer{flex:1;}
+.wf-chip{background:#c4c8d4;border-radius:20px;padding:4px 12px;font-size:10px;color:#555;font-weight:600;}
+.wf-avatar{width:28px;height:28px;background:#b0b4c4;border-radius:50%;}
+.wf-bell{width:22px;height:22px;background:#c0c4d0;border-radius:4px;}
+
+/* WF layout containers */
+.wf-two-panel{display:grid;gap:0;}
+.wf-left{background:#ebebee;padding:16px;}
+.wf-right{background:#f8f8fa;padding:16px;border-left:1px solid #d8dae4;}
+
+/* WF primitives */
+.wf-label{font-size:9px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;}
+.wf-row{height:9px;background:#d4d6de;border-radius:3px;margin-bottom:6px;}
+.wf-row.s{width:50%;}
+.wf-row.m{width:72%;}
+.wf-row.f{width:100%;}
+.wf-row.t{height:12px;}
+.wf-btn{display:inline-flex;align-items:center;justify-content:center;background:#b8bcc8;border-radius:5px;padding:6px 14px;font-size:10px;color:#444;font-weight:600;}
+.wf-btn.primary{background:#888;color:#f0f0f0;}
+.wf-btn.sm{padding:4px 10px;font-size:9px;}
+.wf-btn.ghost{background:transparent;border:1px solid #bbb;color:#666;}
+.wf-divider{height:1px;background:#d4d6de;margin:10px 0;}
+
+/* WF KPI cards */
+.wf-kpi-t1{background:#e4e6ee;border-radius:8px;padding:14px 16px;border:1px solid #d0d2dc;}
+.wf-kpi-t1 .k-label{font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.wf-kpi-t1 .k-val{font-size:26px;font-weight:800;color:#2a2a2a;line-height:1;letter-spacing:-.5px;}
+.wf-kpi-t1 .k-sub{font-size:9px;color:#999;margin-top:4px;}
+.wf-kpi-t1 .k-delta{display:inline-block;background:#ccc;border-radius:3px;padding:1px 5px;font-size:8px;color:#555;font-weight:700;margin-top:3px;}
+
+.wf-kpi-t2{background:#ededf0;border-radius:6px;padding:10px 12px;border:1px solid #d8dae0;}
+.wf-kpi-t2 .k-label{font-size:8px;color:#999;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.wf-kpi-t2 .k-val{font-size:15px;font-weight:700;color:#333;}
+.wf-kpi-t2 .k-sub{font-size:8px;color:#aaa;margin-top:2px;}
+
+/* WF Map */
+.wf-map{background:#dddfe8;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#888;border:1px solid #ccc;position:relative;overflow:hidden;}
+.wf-map-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#999;}
+.wf-map-dot.alert{background:#888;border:2px solid #666;}
+
+/* WF Chat */
+.wf-chat-area{display:flex;flex-direction:column;gap:10px;}
+.wf-msg{max-width:88%;border-radius:10px;padding:10px 13px;font-size:10.5px;color:#333;line-height:1.6;}
+.wf-msg.ai{background:#e0e2ec;border-radius:4px 10px 10px 10px;align-self:flex-start;}
+.wf-msg.user{background:#cacdd8;border-radius:10px 4px 10px 10px;align-self:flex-end;font-weight:600;}
+.wf-msg .m-sender{font-size:8px;font-weight:700;color:#999;text-transform:uppercase;margin-bottom:3px;}
+.wf-msg .m-actions{display:flex;gap:5px;margin-top:8px;}
+
+.wf-input-row{display:flex;gap:8px;align-items:center;margin-top:10px;}
+.wf-input{flex:1;background:#e8eaf0;border:1px solid #ccc;border-radius:8px;padding:9px 12px;font-size:10px;color:#888;}
+.wf-input.active{border-color:#999;}
+
+/* WF Alerts */
+.wf-alert-card{background:#e8eaee;border-radius:7px;padding:10px 12px;border:1px solid #d0d3dc;display:flex;gap:10px;align-items:flex-start;margin-bottom:7px;}
+.wf-alert-card .ac-dot{width:9px;height:9px;border-radius:50%;background:#999;flex-shrink:0;margin-top:2px;}
+.wf-alert-card .ac-body{flex:1;}
+.wf-alert-card .ac-title{font-size:10px;font-weight:700;color:#333;}
+.wf-alert-card .ac-sub{font-size:9px;color:#777;margin-top:2px;}
+.wf-alert-card .ac-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}
+.wf-alert-card .ac-tag{font-size:8px;background:#d4d6de;border-radius:3px;padding:2px 5px;color:#666;}
+.wf-alert-card .ac-actions{display:flex;flex-direction:column;gap:4px;flex-shrink:0;}
+
+/* WF Truck cards (small) */
+.wf-truck-mini{background:#e4e6ee;border-radius:6px;padding:8px 10px;border:1px solid #ccc;border-left:3px solid #999;}
+.wf-truck-mini .tm-id{font-size:9px;font-weight:700;color:#444;}
+.wf-truck-mini .tm-stat{font-size:8px;color:#777;}
+.wf-truck-mini .tm-bar-wrap{height:3px;background:#ccc;border-radius:2px;margin:5px 0;}
+
+/* WF Chart bar */
+.wf-chart{display:flex;align-items:flex-end;gap:3px;padding-top:6px;}
+.wf-bar{flex:1;border-radius:2px 2px 0 0;background:#c8cad4;}
+.wf-bar.hi{background:#aab;}
+
+/* WF Toast / Success */
+.wf-toast{background:#d4d6de;border-radius:8px;padding:10px 14px;border:1px solid #bbc;display:flex;align-items:center;gap:9px;}
+.wf-toast .t-icon{width:20px;height:20px;border-radius:50%;background:#aaa;flex-shrink:0;}
+.wf-toast .t-body{flex:1;}
+.wf-toast .t-title{font-size:10px;font-weight:700;color:#333;}
+.wf-toast .t-sub{font-size:9px;color:#777;}
+
+/* WF Pagination / scroll hint */
+.wf-scroll-hint{text-align:center;font-size:9px;color:#aaa;padding:6px;border-top:1px solid #d8dae4;letter-spacing:.05em;}
+
+/* WF Badge */
+.wf-badge{display:inline-block;background:#ccc;border-radius:20px;padding:2px 7px;font-size:8.5px;font-weight:700;color:#555;}
+.wf-badge.alert{background:#bbb;color:#444;}
+.wf-badge.ok{background:#c8ccc8;}
+
+/* WF Cluster callout */
+.wf-cluster{background:#dcdee8;border:1px solid #c8cadc;border-radius:8px;padding:10px 13px;margin-bottom:8px;}
+.wf-cluster .cl-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.wf-cluster .cl-dot{width:10px;height:10px;border-radius:50%;background:#999;flex-shrink:0;}
+.wf-cluster .cl-title{font-size:10px;font-weight:700;color:#333;}
+.wf-cluster .cl-sub{font-size:8.5px;color:#777;}
+.wf-cluster .cl-count{margin-left:auto;font-size:9px;font-weight:700;color:#555;background:#ccc;border-radius:20px;padding:1px 7px;}
+.wf-cluster .cl-trucks{display:flex;gap:5px;flex-wrap:wrap;}
+.wf-cluster .cl-truck-chip{font-size:8px;background:#c8cad4;border-radius:3px;padding:2px 6px;color:#555;}
+
+/* WF Edge case: many alerts */
+.wf-alert-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;}
+.wf-mini-tile{background:#e4e6ee;border-radius:5px;padding:6px 7px;border:1px solid #d0d2dc;border-left:3px solid #bbb;}
+.wf-mini-tile.crit{border-left-color:#999;}
+.wf-mini-tile .mt-id{font-size:8px;font-weight:700;color:#444;}
+.wf-mini-tile .mt-city{font-size:7px;color:#888;}
+.wf-mini-tile .mt-stat{font-size:7px;color:#666;font-weight:600;}
+
+/* WF AI Proactive card */
+.wf-ai-proactive{background:#dde0ea;border-left:3px solid #aaa;border-radius:0 7px 7px 0;padding:10px 12px;margin-bottom:8px;}
+.wf-ai-proactive .ap-label{font-size:8px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.wf-ai-proactive .ap-text{font-size:10px;color:#444;line-height:1.5;}
+.wf-ai-proactive .ap-actions{display:flex;gap:5px;margin-top:7px;}
+
+/* Annotation tags inline */
+.ann-tag{font-size:9px;font-weight:700;border-radius:3px;padding:1px 5px;display:inline-block;margin-right:3px;}
+.ann-tag.layout{background:rgba(124,106,247,.15);color:#9a8ef8;}
+.ann-tag.ai{background:rgba(45,212,191,.12);color:#2dd4bf;}
+.ann-tag.ia{background:rgba(74,158,255,.12);color:#4a9eff;}
+
+/* ── Section pill ── */
+.section-pill{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:var(--bg4);border:1px solid var(--border);color:var(--text3);padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <span class="brand">🍦 Wheely<span>&</span>Ice</span>
+  <a href="#s1">Screen 1 — Overview</a>
+  <a href="#s2">Screen 2 — Deep Dive</a>
+  <a href="#s3">Screen 3 — Resolution</a>
+  <a href="#s4">Screen 4 — Edge Case</a>
+  <span class="spacer"></span>
+  <span class="badge">Direction 04 · Conversational AI · Refined</span>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">Conversational AI · Refined Flow</div>
+    <h1>4-Screen Wireframe Flow<br/><em>Marcus · Operations Manager</em></h1>
+    <p>A refined exploration of Direction 04, incorporating your feedback: dashboard on the right, AI chat on the left, contextual right panel, push notifications, resolution + handoff, and an edge case for 47-alert overload days.</p>
+    <div class="hero-chips">
+      <span class="chip">👤 Marcus · Ops Manager</span>
+      <span class="chip">📱 Tablet landscape (primary)</span>
+      <span class="chip">⚡ Real-time data</span>
+      <span class="chip">🤖 AI-native experience</span>
+      <span class="chip">Lo-fi wireframes · Annotated</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 1 — Morning Overview
+       ══════════════════════════════════ -->
+  <section class="screen" id="s1">
+    <div class="screen-header">
+      <div class="s-num">Screen 01 of 04</div>
+      <h2>Morning Overview — First Load</h2>
+      <p>Marcus opens the app. The AI delivers a proactive morning brief in the left chat panel. The right panel shows the full fleet dashboard — Tier 1 KPIs large and immediate, Tier 2 visible on scroll. No action required yet; this is the situational awareness screen.</p>
+      <div class="ia-note">
+        <strong>IA Decision — 2-column split:</strong> Chat is on the left because it is the <em>initiating surface</em> — the AI speaks first, Marcus reacts. The dashboard is on the right because it is <em>always-on context</em>, not the entry point. This mirrors how people process information: narrative/dialogue on the left (reading direction), data reference on the right. On tablet, the left chat col is narrower (~38%) to give the dashboard room to breathe. <br/><br/>
+        <strong>Tier 1 vs Tier 2 KPIs:</strong> Tier 1 = the 4 metrics that answer "is the fleet ok right now?" (active trucks, alerts, today's revenue, transactions). These are always above the fold, visually dominant. Tier 2 = metrics that answer "how is performance trending?" (revenue vs target, avg transaction, top city, idle rate). These live below the fold — accessible on scroll, not competing for first-glance attention.
+      </div>
+    </div>
+
+    <div class="mockup-wrap">
+      <div class="mockup-top"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url"></div></div>
+      <div class="laptop">
+        <div class="wf">
+          <!-- NAV -->
+          <div class="wf-nav">
+            <div class="wf-logo"></div>
+            <span class="wf-navitem active">[Fleet]</span>
+            <span class="wf-navitem">[Reports]</span>
+            <span class="wf-navitem">[Trucks]</span>
+            <span class="wf-navitem">[Flavors]</span>
+            <div class="wf-spacer"></div>
+            <div class="wf-chip">[Chicago ▾]</div>
+            <div class="wf-bell"></div>
+            <div class="wf-avatar"></div>
+          </div>
+
+          <!-- 2-PANEL BODY -->
+          <div class="wf-two-panel" style="grid-template-columns:38% 62%;min-height:520px;">
+
+            <!-- LEFT: AI Chat -->
+            <div class="wf-left">
+              <div class="wf-label">Fleet Assistant</div>
+              <div class="wf-chat-area">
+
+                <!-- AI proactive brief -->
+                <div class="wf-msg ai" style="max-width:100%;">
+                  <div class="m-sender">AI · 7:52 AM · Morning brief</div>
+                  Good morning, Marcus. Here's where things stand:<br/><br/>
+                  <strong>487 of 500 trucks</strong> are active and selling. You have <strong>13 alerts</strong> — the top priority is a cluster of 3 idle trucks in Lincoln Park that haven't moved in 3+ hours. Revenue is <strong>12% above</strong> yesterday's open.<br/><br/>
+                  Want to start with the Lincoln Park situation?
+                  <div class="m-actions">
+                    <div class="wf-btn primary sm">Yes, show me</div>
+                    <div class="wf-btn ghost sm">See all alerts</div>
+                    <div class="wf-btn ghost sm">Skip for now</div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Input — idle on screen 1 -->
+              <div class="wf-input-row" style="margin-top:16px;">
+                <div class="wf-input">[Ask anything about your fleet...]</div>
+                <div class="wf-btn primary sm">→</div>
+              </div>
+            </div>
+
+            <!-- RIGHT: Dashboard -->
+            <div class="wf-right">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div class="wf-label" style="margin-bottom:0;">Fleet Overview · Live</div>
+                <div style="font-size:8px;color:#aaa;">Updated 3s ago · [Refresh]</div>
+              </div>
+
+              <!-- TIER 1 KPIs — visually large -->
+              <div class="wf-label">Tier 1 · Critical signals</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+                <div class="wf-kpi-t1">
+                  <div class="k-label">Active trucks</div>
+                  <div class="k-val">487</div>
+                  <div class="k-sub">of 500 deployed</div>
+                  <div class="k-delta">97%</div>
+                </div>
+                <div class="wf-kpi-t1" style="border-color:#aaa;">
+                  <div class="k-label">Alerts</div>
+                  <div class="k-val">13</div>
+                  <div class="k-sub">8 idle · 3 off-route · 2 stock</div>
+                  <div class="k-delta" style="background:#bbb;">Needs action</div>
+                </div>
+                <div class="wf-kpi-t1">
+                  <div class="k-label">Revenue today</div>
+                  <div class="k-val">$48.2k</div>
+                  <div class="k-sub">vs $43.1k yesterday</div>
+                  <div class="k-delta">↑ 12%</div>
+                </div>
+                <div class="wf-kpi-t1">
+                  <div class="k-label">Transactions</div>
+                  <div class="k-val">3,841</div>
+                  <div class="k-sub">avg $12.55 per sale</div>
+                  <div class="k-delta">↑ 8%</div>
+                </div>
+              </div>
+
+              <!-- Live map -->
+              <div class="wf-map" style="height:130px;margin-bottom:12px;">
+                [Live fleet map — truck pins colour-coded by status]
+                <div class="wf-map-dot alert" style="top:35%;left:28%;"></div>
+                <div class="wf-map-dot alert" style="top:42%;left:32%;"></div>
+                <div class="wf-map-dot alert" style="top:38%;left:30%;"></div>
+                <div class="wf-map-dot" style="top:55%;left:55%;"></div>
+                <div class="wf-map-dot" style="top:60%;left:62%;"></div>
+                <div class="wf-map-dot" style="top:30%;left:65%;"></div>
+              </div>
+
+              <!-- TIER 2 KPIs — below fold -->
+              <div class="wf-scroll-hint">↓ Scroll for performance metrics</div>
+              <div class="wf-label" style="margin-top:12px;">Tier 2 · Performance metrics</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+                <div class="wf-kpi-t2"><div class="k-label">vs Target</div><div class="k-val">94%</div><div class="k-sub">Target: $51.5k</div></div>
+                <div class="wf-kpi-t2"><div class="k-label">Avg sale</div><div class="k-val">$12.55</div><div class="k-sub">↑ $0.80 vs yesterday</div></div>
+                <div class="wf-kpi-t2"><div class="k-label">Top city</div><div class="k-val">Chicago</div><div class="k-sub">$19.4k · 8 trucks</div></div>
+                <div class="wf-kpi-t2"><div class="k-label">Idle rate</div><div class="k-val">2.6%</div><div class="k-sub">13 of 500</div></div>
+              </div>
+
+              <!-- Revenue sparkline -->
+              <div class="wf-kpi-t2" style="width:100%;">
+                <div class="k-label">Revenue by hour · Today vs yesterday</div>
+                <div class="wf-chart" style="height:36px;margin-top:6px;">
+                  <div class="wf-bar" style="height:50%;"></div>
+                  <div class="wf-bar" style="height:38%;"></div>
+                  <div class="wf-bar hi" style="height:72%;"></div>
+                  <div class="wf-bar hi" style="height:85%;"></div>
+                  <div class="wf-bar hi" style="height:100%;"></div>
+                  <div class="wf-bar" style="height:68%;"></div>
+                  <div class="wf-bar hi" style="height:90%;"></div>
+                  <div class="wf-bar" style="height:55%;"></div>
+                  <div class="wf-bar" style="height:30%;border:1px dashed #bbb;background:transparent;"></div>
+                  <div class="wf-bar" style="height:15%;border:1px dashed #bbb;background:transparent;"></div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:5px;font-size:7.5px;color:#aaa;"><span>■ Today</span><span style="opacity:.6;">■ Yesterday</span><span style="border:1px dashed #bbb;padding:0 4px;">Projected</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chin"></div>
+    </div>
+
+    <div class="annotations">
+      <div class="ann layout"><div class="a-label">📐 Layout — 38/62 Split</div><p>Chat col is intentionally narrower. The AI's morning brief is short and directive — it doesn't need 50% of the screen. Dashboard earns its width because Marcus scans it at a glance, not reads it sequentially. On mobile, the panels stack: dashboard first, then chat.</p></div>
+      <div class="ann ia"><div class="a-label">📊 IA — Tier 1 / Tier 2</div><p>Tier 1 (4 cards, large numerals) answers "is the fleet ok?" — a 2-second scan. Tier 2 (smaller cards + chart, below fold) answers "how is performance trending?" — a 10-second scan for when Marcus has time. The fold is a deliberate information gate, not an oversight.</p></div>
+      <div class="ann ai"><div class="a-label">🤖 AI — Proactive Brief</div><p>The AI speaks first, every session. It leads with the most important anomaly, not a generic hello. The 3-button CTA (Yes, show me / See all alerts / Skip) gives Marcus immediate control. The brief is generated fresh from live data — not a template.</p></div>
+      <div class="ann decision"><div class="a-label">⚖️ Decision — Map position</div><p>Map sits between Tier 1 and Tier 2 KPIs. This is deliberate: it's a spatial complement to the Tier 1 "Alerts: 13" card — you see the count, then immediately see where they are. The map doesn't compete with the KPIs; it contextualises them.</p></div>
+    </div>
+  </section>
+
+  <hr/>
+
+  <!-- ══════════════════════════════════
+       SCREEN 2 — Deep Dive / Contextual
+       ══════════════════════════════════ -->
+  <section class="screen" id="s2">
+    <div class="screen-header">
+      <div class="s-num">Screen 02 of 04</div>
+      <h2>Deep Dive — Lincoln Park Cluster</h2>
+      <p>Marcus taps "Yes, show me." The chat progresses with AI analysis. The right panel updates contextually — it no longer shows the full fleet overview; it zooms into the Lincoln Park trucks. The global KPI strip persists as a compact header on the right, but the primary real estate is now the contextual detail.</p>
+      <div class="ia-note">
+        <strong>IA Decision — Contextual right panel:</strong> The right panel is not a static dashboard — it is a <em>contextual viewport</em>. When the conversation zooms in on a topic, the right panel zooms with it. Global KPIs collapse to a compact 1-row strip so Marcus keeps ambient awareness without having the full dashboard compete with the focused detail. The panel header shows what it's currently displaying ("[Lincoln Park · 3 trucks]") so Marcus always knows the context of the data he's looking at.<br/><br/>
+        <strong>Push notification model:</strong> The AI has already sent a push to the 3 drivers. The notification status is shown inline on each truck card — Marcus can see that the push went out, and whether the driver has acknowledged it. This is the proactive action the AI can take without Marcus's explicit instruction (configurable in settings).
+      </div>
+    </div>
+
+    <div class="mockup-wrap">
+      <div class="mockup-top"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url"></div></div>
+      <div class="laptop">
+        <div class="wf">
+          <div class="wf-nav">
+            <div class="wf-logo"></div>
+            <span class="wf-navitem active">[Fleet]</span>
+            <span class="wf-navitem">[Reports]</span>
+            <span class="wf-navitem">[Trucks]</span>
+            <span class="wf-navitem">[Flavors]</span>
+            <div class="wf-spacer"></div>
+            <div class="wf-chip">[Chicago ▾]</div>
+            <div class="wf-bell"></div>
+            <div class="wf-avatar"></div>
+          </div>
+
+          <div class="wf-two-panel" style="grid-template-columns:38% 62%;min-height:540px;">
+
+            <!-- LEFT: Chat — conversation progressed -->
+            <div class="wf-left">
+              <div class="wf-label">Fleet Assistant</div>
+              <div class="wf-chat-area">
+
+                <!-- AI initial brief (condensed) -->
+                <div class="wf-msg ai" style="max-width:100%;opacity:.7;">
+                  <div class="m-sender">AI · 7:52 AM</div>
+                  Good morning Marcus… [487 active, 13 alerts, revenue +12%]. Want to start with Lincoln Park?
+                </div>
+
+                <!-- User reply -->
+                <div class="wf-msg user">Yes, show me</div>
+
+                <!-- AI deep dive -->
+                <div class="wf-msg ai" style="max-width:100%;">
+                  <div class="m-sender">AI · Now</div>
+                  <strong>3 trucks are idle in Lincoln Park.</strong><br/><br/>
+                  #247 is the most urgent — idle 3h, zero sales, GPS hasn't moved. This matches 2 previous breakdown patterns in this zone. <br/><br/>
+                  #312 and #408 are likely affected by the Tuesday farmers market on Clark St — same thing happened last week. All 3 are costing an estimated <strong>$1,200/hr</strong> in missed revenue.<br/><br/>
+                  I've already sent a push notification to all 3 drivers. #312 and #408 have read it. #247 hasn't responded.
+                  <div class="m-actions">
+                    <div class="wf-btn primary sm">Call #247</div>
+                    <div class="wf-btn ghost sm">Reroute #312 &amp; #408</div>
+                  </div>
+                </div>
+
+              </div>
+              <div class="wf-input-row" style="margin-top:16px;">
+                <div class="wf-input active">[Ask more about these trucks...]</div>
+                <div class="wf-btn primary sm">→</div>
+              </div>
+            </div>
+
+            <!-- RIGHT: Contextual — zoomed to Lincoln Park -->
+            <div class="wf-right">
+              <!-- Compact global strip -->
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #d4d6de;">
+                <div class="wf-badge ok">487 active</div>
+                <div class="wf-badge alert">13 alerts</div>
+                <div class="wf-badge ok">$48.2k revenue</div>
+                <div class="wf-badge ok">3,841 transactions</div>
+                <div class="wf-spacer"></div>
+                <div style="font-size:8px;color:#aaa;">[Back to full overview]</div>
+              </div>
+
+              <!-- Contextual header -->
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                <div class="wf-label" style="margin-bottom:0;">Lincoln Park · 3 trucks · Focused view</div>
+              </div>
+
+              <!-- Lincoln Park map zoomed -->
+              <div class="wf-map" style="height:110px;margin-bottom:12px;">
+                [Lincoln Park zone — 3 alert truck pins clustered · Farmers market overlay]
+                <div class="wf-map-dot alert" style="top:40%;left:38%;"></div>
+                <div class="wf-map-dot alert" style="top:50%;left:44%;"></div>
+                <div class="wf-map-dot alert" style="top:35%;left:41%;"></div>
+              </div>
+
+              <!-- AI push notification status -->
+              <div class="wf-ai-proactive" style="margin-bottom:12px;">
+                <div class="ap-label">AI · Push notifications sent · 7:54 AM</div>
+                <div class="ap-text">"Hi [Driver], your Lincoln Park spot appears slow today. Please check in or consider relocating to Wicker Park corridor."</div>
+                <div style="display:flex;gap:8px;margin-top:6px;font-size:8px;color:#777;">
+                  <span>#247 — Not read ⚠</span>
+                  <span>#312 — Read ✓</span>
+                  <span>#408 — Read ✓</span>
+                </div>
+              </div>
+
+              <!-- 3 Truck cards — contextual detail -->
+              <div class="wf-label">Truck status · Lincoln Park</div>
+
+              <div class="wf-alert-card" style="border-left:4px solid #888;">
+                <div class="ac-dot"></div>
+                <div class="ac-body">
+                  <div class="ac-title">#247 · Idle 3h · 0 sales · Push: unread</div>
+                  <div class="ac-sub">Last GPS: 3h ago · Driver: [Name] · Not responding</div>
+                  <div class="ac-tags">
+                    <div class="ac-tag">AI: Likely breakdown</div>
+                    <div class="ac-tag">2 similar past incidents</div>
+                    <div class="ac-tag">Est. loss: $480</div>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <div class="wf-btn primary sm">Call driver</div>
+                  <div class="wf-btn sm">View detail</div>
+                </div>
+              </div>
+
+              <div class="wf-alert-card">
+                <div class="ac-dot" style="background:#bbb;"></div>
+                <div class="ac-body">
+                  <div class="ac-title">#312 · Idle 1.5h · $120 · Push: read</div>
+                  <div class="ac-sub">Farmers market blockage · Acknowledged notification</div>
+                  <div class="ac-tags">
+                    <div class="ac-tag">AI: Reroute to Wicker Park</div>
+                    <div class="ac-tag">Est. recovery: $300+</div>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <div class="wf-btn sm">Confirm reroute</div>
+                </div>
+              </div>
+
+              <div class="wf-alert-card">
+                <div class="ac-dot" style="background:#bbb;"></div>
+                <div class="ac-body">
+                  <div class="ac-title">#408 · Idle 45min · $80 · Push: read</div>
+                  <div class="ac-sub">Farmers market blockage · Acknowledged notification</div>
+                  <div class="ac-tags">
+                    <div class="ac-tag">AI: Monitor or reroute</div>
+                    <div class="ac-tag">Lower urgency</div>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <div class="wf-btn sm">Confirm reroute</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chin"></div>
+    </div>
+
+    <div class="annotations">
+      <div class="ann ia"><div class="a-label">📊 IA — Contextual panel shift</div><p>The right panel no longer shows the full fleet. It zooms to the topic of conversation. Global KPIs collapse to a compact 1-row badge strip — Marcus keeps ambient awareness without the full dashboard competing for attention. The panel header explicitly names what it's showing: "[Lincoln Park · 3 trucks · Focused view]."</p></div>
+      <div class="ann ai"><div class="a-label">🤖 AI — Push notification model</div><p>The AI has already pushed a notification to all 3 drivers before Marcus takes any action. This is a configurable autonomous action — AI acts within a defined permission boundary. Marcus sees the push status (sent / read / unread) on each truck card. Unread after threshold = escalation to call.</p></div>
+      <div class="ann layout"><div class="a-label">📐 Layout — Differentiated severity</div><p>#247 has a heavier left border and the "Call driver" primary action because AI has flagged it as likely breakdown. #312 and #408 are secondary — same layout, lighter visual weight. Severity hierarchy is communicated through border weight and button type, not colour (grayscale-safe).</p></div>
+      <div class="ann decision"><div class="a-label">⚖️ Decision — AI acting autonomously</div><p>The AI sending the push before Marcus explicitly asks it to is a deliberate design bet. The alternative (AI asks permission first) adds friction for a low-risk action. The design shows the AI acting + Marcus reviewing the result — this is the preferred trust model for ops-level actions. Higher-stakes actions (reassigning routes, contacting supervisors) would still require explicit approval.</p></div>
+    </div>
+  </section>
+
+  <hr/>
+
+  <!-- ══════════════════════════════════
+       SCREEN 3 — Resolution + Handoff
+       ══════════════════════════════════ -->
+  <section class="screen" id="s3">
+    <div class="screen-header">
+      <div class="s-num">Screen 03 of 04</div>
+      <h2>Resolution, Success State &amp; Handoff</h2>
+      <p>Marcus calls truck #247's driver, confirms it's a mechanical issue, and marks the truck as "offline for repair." The AI shows a success confirmation, summarises what was resolved, and immediately flags the next item. The conversation is shown as "paused but continuable." Marcus is nudged back to the full overview.</p>
+      <div class="ia-note">
+        <strong>IA Decision — Return to overview:</strong> After resolution, the right panel automatically returns to the full fleet dashboard (not the Lincoln Park focused view). This is intentional — there may be other issues, and Marcus shouldn't have to manually "zoom out." The success toast appears briefly on the right panel before fading. The AI's next-item flag in the chat makes the handoff feel seamless rather than abrupt. The conversation history is preserved and accessible — Marcus can always scroll up to see what was resolved.
+      </div>
+    </div>
+
+    <div class="mockup-wrap">
+      <div class="mockup-top"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url"></div></div>
+      <div class="laptop">
+        <div class="wf">
+          <div class="wf-nav">
+            <div class="wf-logo"></div>
+            <span class="wf-navitem active">[Fleet]</span>
+            <span class="wf-navitem">[Reports]</span>
+            <span class="wf-navitem">[Trucks]</span>
+            <span class="wf-navitem">[Flavors]</span>
+            <div class="wf-spacer"></div>
+            <div class="wf-chip">[Chicago ▾]</div>
+            <div class="wf-bell"></div>
+            <div class="wf-avatar"></div>
+          </div>
+
+          <div class="wf-two-panel" style="grid-template-columns:38% 62%;min-height:560px;">
+
+            <!-- LEFT: Chat — resolution + handoff -->
+            <div class="wf-left">
+              <div class="wf-label">Fleet Assistant</div>
+              <div class="wf-chat-area">
+
+                <!-- Previous messages condensed -->
+                <div class="wf-msg ai" style="max-width:100%;opacity:.5;">
+                  <div class="m-sender">AI · 7:52 AM</div>
+                  [Morning brief — 487 active, 13 alerts…]
+                </div>
+                <div class="wf-msg user" style="opacity:.6;">Yes, show me</div>
+                <div class="wf-msg ai" style="max-width:100%;opacity:.6;">
+                  <div class="m-sender">AI · 7:54 AM</div>
+                  [Lincoln Park analysis — #247 breakdown, #312 &amp; #408 farmers market…]
+                </div>
+                <div class="wf-msg user" style="opacity:.6;">Call #247</div>
+
+                <!-- AI resolution confirmation -->
+                <div class="wf-msg ai" style="max-width:100%;">
+                  <div class="m-sender">AI · 8:01 AM</div>
+                  Got it. Truck #247 is now marked <strong>offline — mechanical</strong>. Repair crew has been notified. #312 and #408 have confirmed relocation to Wicker Park — both are moving now.<br/><br/>
+                  <strong>Lincoln Park situation resolved.</strong> Estimated revenue impact: $480. Recovery from #312 and #408 reroute: ~$600 over next 2 hours.<br/><br/>
+                  <div class="wf-divider"></div>
+                  <strong>Next up:</strong> Truck #388 in Downtown is running low on Vanilla stock — estimated sell-out in 45 minutes. Nearest resupply depot is 8 minutes away. Want me to schedule a resupply run?
+                  <div class="m-actions">
+                    <div class="wf-btn primary sm">Yes, schedule it</div>
+                    <div class="wf-btn ghost sm">I'll handle it</div>
+                    <div class="wf-btn ghost sm">Skip for now</div>
+                  </div>
+                </div>
+
+                <!-- Conversation pause state -->
+                <div style="text-align:center;padding:8px 0;font-size:9px;color:#aaa;border-top:1px solid #d8dae4;margin-top:6px;">
+                  [Conversation paused · Scroll up to review · Tap to continue]
+                </div>
+
+              </div>
+              <div class="wf-input-row" style="margin-top:10px;">
+                <div class="wf-input">[Continue conversation or ask something new...]</div>
+                <div class="wf-btn primary sm">→</div>
+              </div>
+            </div>
+
+            <!-- RIGHT: Full overview returned + success toast -->
+            <div class="wf-right">
+              <!-- Success toast -->
+              <div class="wf-toast" style="margin-bottom:12px;border-left:3px solid #999;">
+                <div class="t-icon"></div>
+                <div class="t-body">
+                  <div class="t-title">✓ Lincoln Park resolved — 3 trucks actioned</div>
+                  <div class="t-sub">#247 offline · #312 rerouting · #408 rerouting · 8:01 AM</div>
+                </div>
+                <div class="wf-btn ghost sm">Dismiss</div>
+              </div>
+
+              <!-- Back to full dashboard -->
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div class="wf-label" style="margin-bottom:0;">Fleet Overview · Updated</div>
+                <div style="font-size:8px;color:#aaa;">Alerts: 13 → 10 · Updated now</div>
+              </div>
+
+              <!-- Tier 1 KPIs — updated -->
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+                <div class="wf-kpi-t1">
+                  <div class="k-label">Active trucks</div>
+                  <div class="k-val">486</div>
+                  <div class="k-sub">#247 offline · repair</div>
+                  <div class="k-delta">Updated</div>
+                </div>
+                <div class="wf-kpi-t1" style="border-color:#aaa;">
+                  <div class="k-label">Alerts</div>
+                  <div class="k-val">10</div>
+                  <div class="k-sub">↓ 3 resolved · 10 remain</div>
+                  <div class="k-delta" style="background:#bbb;">↓ from 13</div>
+                </div>
+                <div class="wf-kpi-t1">
+                  <div class="k-label">Revenue today</div>
+                  <div class="k-val">$49.1k</div>
+                  <div class="k-sub">↑ continuing to grow</div>
+                  <div class="k-delta">↑ 14%</div>
+                </div>
+                <div class="wf-kpi-t1">
+                  <div class="k-label">Transactions</div>
+                  <div class="k-val">3,912</div>
+                  <div class="k-sub">+71 since last check</div>
+                  <div class="k-delta">↑</div>
+                </div>
+              </div>
+
+              <!-- Next alert flagged by AI — highlighted -->
+              <div class="wf-ai-proactive" style="margin-bottom:12px;">
+                <div class="ap-label">AI · Next priority flagged</div>
+                <div class="ap-text"><strong>#388 Downtown · Low vanilla stock</strong> — Sell-out in ~45min at current rate. Nearest depot: 8min. Waiting for your instruction.</div>
+                <div class="ap-actions">
+                  <div class="wf-btn primary sm">Schedule resupply</div>
+                  <div class="wf-btn ghost sm">View truck</div>
+                </div>
+              </div>
+
+              <!-- Remaining alerts condensed -->
+              <div class="wf-label">Remaining alerts · 10 items</div>
+              <div class="wf-alert-card">
+                <div class="ac-dot" style="background:#bbb;"></div>
+                <div class="ac-body">
+                  <div class="ac-title">#388 · Downtown · Low vanilla stock · $890 today</div>
+                  <div class="ac-sub">~45min until sell-out · Resupply recommended</div>
+                </div>
+                <div class="ac-actions"><div class="wf-btn primary sm">Act</div></div>
+              </div>
+              <div class="wf-alert-card" style="opacity:.7;">
+                <div class="ac-dot" style="background:#ccc;"></div>
+                <div class="ac-body">
+                  <div class="ac-title">#119 · Midtown · Off-route 45min</div>
+                  <div class="ac-sub">AI: Low urgency — monitoring</div>
+                </div>
+                <div class="ac-actions"><div class="wf-btn sm">View</div></div>
+              </div>
+              <div style="font-size:9px;color:#aaa;text-align:center;padding:6px;">[+ 8 more alerts · AI priority order]</div>
+
+              <!-- Live map -->
+              <div class="wf-map" style="height:80px;margin-top:4px;">[Live map · #247 shown as offline · #312 &amp; #408 en route to Wicker Park]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chin"></div>
+    </div>
+
+    <div class="annotations">
+      <div class="ann ai"><div class="a-label">🤖 AI — Handoff pattern</div><p>The AI doesn't end the conversation — it pivots. After confirming resolution, it immediately surfaces the next priority (#388 stock). This is the "one thing at a time" model: Marcus resolves an issue, AI hands him the next one. The conversation never feels finished, but it always feels manageable. The pause indicator at the bottom of the chat makes it clear the conversation can continue.</p></div>
+      <div class="ann layout"><div class="a-label">📐 Layout — Right panel auto-reset</div><p>The right panel automatically returns to the full fleet overview after resolution — Marcus doesn't have to navigate back. The success toast fades after 5 seconds. The alert count update (13→10) is visible immediately in the Tier 1 KPI, giving Marcus tangible feedback that his actions had impact.</p></div>
+      <div class="ann ia"><div class="a-label">📊 IA — Conversation history</div><p>Previous messages are dimmed (opacity 0.5–0.6) but not hidden. Marcus can scroll up to review what was decided. The "conversation paused" state is shown explicitly — it's not an end state, it's a rest state. This preserves context for cases where Marcus wants to revisit a decision 20 minutes later.</p></div>
+      <div class="ann decision"><div class="a-label">⚖️ Decision — KPI updated live</div><p>Active trucks drops from 487 to 486 (#247 offline). Alerts drop from 13 to 10. This real-time update is the payoff of the AI-native model — the dashboard reflects the conversation's outcomes, not a static snapshot. This closes the loop between action and result without requiring a page refresh.</p></div>
+    </div>
+  </section>
+
+  <hr/>
+
+  <!-- ══════════════════════════════════
+       SCREEN 4 — Edge Case: 47 Alerts
+       ══════════════════════════════════ -->
+  <section class="screen" id="s4">
+    <div class="screen-header">
+      <div class="s-num">Screen 04 of 04 · Edge Case</div>
+      <h2>High-Alert Day — 47 Simultaneous Alerts</h2>
+      <p>A rainstorm hits Chicago at 11am. 47 trucks across 12 neighbourhoods go idle or off-route simultaneously. This is the stress test: how does the AI-native interface handle cognitive overload? The answer: the AI does not show Marcus 47 individual alerts. It groups them, summarises the pattern, and presents 4 actionable clusters instead of 47 individual problems.</p>
+      <div class="ia-note">
+        <strong>Edge case design principle — Cluster, don't enumerate:</strong> At 47 alerts, an individual-alert model (feed or table) fails. A list of 47 items is not actionable. The AI's job in this scenario is to <em>compress</em> the problem space, not expand it. The solution: geographic + causal clustering. "47 alerts" becomes "4 situations." Marcus acts on situations, not truck IDs. The right panel shows a heat-map grid (not a list) so the scale of the problem is visible at a glance without requiring scrolling. Each cluster has one decision — Marcus makes 4 decisions, not 47.<br/><br/>
+        <strong>What's different on this screen:</strong> The left chat col is wider (45%) to accommodate the more complex AI summary. The right panel shows a compressed alert grid + cluster view instead of individual truck cards. A system-level banner appears at the top alerting Marcus to the exceptional situation before the AI brief loads.
+      </div>
+    </div>
+
+    <div class="mockup-wrap">
+      <div class="mockup-top"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url"></div></div>
+      <div class="laptop">
+        <div class="wf">
+          <div class="wf-nav">
+            <div class="wf-logo"></div>
+            <span class="wf-navitem active">[Fleet]</span>
+            <span class="wf-navitem">[Reports]</span>
+            <span class="wf-navitem">[Trucks]</span>
+            <span class="wf-navitem">[Flavors]</span>
+            <div class="wf-spacer"></div>
+            <div class="wf-chip">[Chicago ▾]</div>
+            <div class="wf-bell" style="position:relative;">
+              <div style="position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#888;border:1px solid #f0f0f0;"></div>
+            </div>
+            <div class="wf-avatar"></div>
+          </div>
+
+          <!-- System alert banner -->
+          <div style="background:#d4d6de;border-bottom:1px solid #c0c2cc;padding:8px 18px;display:flex;align-items:center;gap:10px;">
+            <div style="font-size:9px;font-weight:700;color:#555;text-transform:uppercase;">⚠ Fleet-wide alert</div>
+            <div style="font-size:10px;color:#444;flex:1;">Weather event detected in Chicago metro. 47 trucks affected across 12 neighbourhoods. AI is grouping and prioritising.</div>
+            <div class="wf-btn sm ghost">View weather map</div>
+          </div>
+
+          <div class="wf-two-panel" style="grid-template-columns:45% 55%;min-height:540px;">
+
+            <!-- LEFT: AI — cluster summary -->
+            <div class="wf-left">
+              <div class="wf-label">Fleet Assistant · High-alert mode</div>
+              <div class="wf-chat-area">
+
+                <div class="wf-msg ai" style="max-width:100%;">
+                  <div class="m-sender">AI · 11:04 AM · Weather alert</div>
+                  <strong>Major weather event — rainstorm hit Chicago at 10:58am.</strong><br/><br/>
+                  47 trucks are affected. Instead of showing you 47 separate alerts, I've grouped them into <strong>4 situations</strong> you can act on:<br/><br/>
+                  <strong>1. North Side cluster</strong> — 14 trucks idle, likely road flooding. Suggest shelter-in-place and push ETA update to customers.<br/>
+                  <strong>2. Downtown loop</strong> — 9 trucks off-route, detour traffic. Rerouting is possible — 3 alternate routes available.<br/>
+                  <strong>3. South Side</strong> — 7 trucks low on stock, sell-through spiked (people buying while sheltering). Resupply priority high.<br/>
+                  <strong>4. Scattered individual alerts</strong> — 17 trucks with minor delays. AI is monitoring; no action needed yet.<br/><br/>
+                  Which situation should we handle first?
+                  <div class="m-actions">
+                    <div class="wf-btn primary sm">North Side (urgent)</div>
+                    <div class="wf-btn ghost sm">Downtown reroute</div>
+                  </div>
+                </div>
+
+                <div style="font-size:9px;color:#aaa;text-align:center;padding:6px 0;">[Waiting for Marcus to direct next action]</div>
+              </div>
+              <div class="wf-input-row" style="margin-top:10px;">
+                <div class="wf-input active">[Respond or ask about any cluster...]</div>
+                <div class="wf-btn primary sm">→</div>
+              </div>
+            </div>
+
+            <!-- RIGHT: Compressed alert view -->
+            <div class="wf-right">
+              <!-- KPI strip — degraded state -->
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #d4d6de;">
+                <div class="wf-badge alert">486 active</div>
+                <div class="wf-badge alert">47 alerts ⚠</div>
+                <div class="wf-badge ok">$61.4k revenue</div>
+                <div class="wf-spacer"></div>
+                <div style="font-size:8px;color:#aaa;">Weather event active</div>
+              </div>
+
+              <!-- 4 Cluster cards -->
+              <div class="wf-label">4 Situations · AI-grouped</div>
+
+              <div class="wf-cluster">
+                <div class="cl-header">
+                  <div class="cl-dot"></div>
+                  <div>
+                    <div class="cl-title">1 · North Side — Road flooding</div>
+                    <div class="cl-sub">Shelter-in-place recommended · Est. duration: 2h</div>
+                  </div>
+                  <div class="cl-count">14 trucks</div>
+                </div>
+                <div class="cl-trucks">
+                  <div class="cl-truck-chip">#204</div><div class="cl-truck-chip">#211</div><div class="cl-truck-chip">#218</div><div class="cl-truck-chip">#224</div><div class="cl-truck-chip">#231</div><div class="cl-truck-chip">+9 more</div>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px;">
+                  <div class="wf-btn primary sm">Push shelter notice</div>
+                  <div class="wf-btn ghost sm">View all 14</div>
+                </div>
+              </div>
+
+              <div class="wf-cluster">
+                <div class="cl-header">
+                  <div class="cl-dot" style="background:#bbb;"></div>
+                  <div>
+                    <div class="cl-title">2 · Downtown Loop — Traffic detour</div>
+                    <div class="cl-sub">3 alternate routes available · AI can auto-assign</div>
+                  </div>
+                  <div class="cl-count">9 trucks</div>
+                </div>
+                <div class="cl-trucks">
+                  <div class="cl-truck-chip">#119</div><div class="cl-truck-chip">#133</div><div class="cl-truck-chip">#147</div><div class="cl-truck-chip">+6 more</div>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px;">
+                  <div class="wf-btn primary sm">Auto-reroute all 9</div>
+                  <div class="wf-btn ghost sm">Review routes first</div>
+                </div>
+              </div>
+
+              <div class="wf-cluster">
+                <div class="cl-header">
+                  <div class="cl-dot" style="background:#bbb;"></div>
+                  <div>
+                    <div class="cl-title">3 · South Side — Stock spike</div>
+                    <div class="cl-sub">High sell-through due to shelter demand · Resupply urgent</div>
+                  </div>
+                  <div class="cl-count">7 trucks</div>
+                </div>
+                <div class="cl-trucks">
+                  <div class="cl-truck-chip">#388</div><div class="cl-truck-chip">#392</div><div class="cl-truck-chip">#405</div><div class="cl-truck-chip">+4 more</div>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px;">
+                  <div class="wf-btn primary sm">Schedule batch resupply</div>
+                  <div class="wf-btn ghost sm">Review stock levels</div>
+                </div>
+              </div>
+
+              <div class="wf-cluster" style="opacity:.75;">
+                <div class="cl-header">
+                  <div class="cl-dot" style="background:#ccc;"></div>
+                  <div>
+                    <div class="cl-title">4 · Scattered — Minor delays</div>
+                    <div class="cl-sub">AI monitoring · No action needed yet · Will escalate if needed</div>
+                  </div>
+                  <div class="cl-count">17 trucks</div>
+                </div>
+                <div style="font-size:9px;color:#aaa;margin-top:4px;">[AI is watching · Tap to review if needed]</div>
+              </div>
+
+              <!-- Heatmap preview -->
+              <div class="wf-label" style="margin-top:10px;">Alert density · Chicago metro</div>
+              <div class="wf-alert-grid">
+                <div class="wf-mini-tile crit"><div class="mt-id">North</div><div class="mt-city">14 alerts</div><div class="mt-stat">URGENT</div></div>
+                <div class="wf-mini-tile crit"><div class="mt-id">Loop</div><div class="mt-city">9 alerts</div><div class="mt-stat">REROUTE</div></div>
+                <div class="wf-mini-tile crit"><div class="mt-id">South</div><div class="mt-city">7 alerts</div><div class="mt-stat">STOCK</div></div>
+                <div class="wf-mini-tile"><div class="mt-id">West</div><div class="mt-city">6 alerts</div><div class="mt-stat">Monitor</div></div>
+                <div class="wf-mini-tile"><div class="mt-id">Lakeview</div><div class="mt-city">5 alerts</div><div class="mt-stat">Monitor</div></div>
+                <div class="wf-mini-tile"><div class="mt-id">Other</div><div class="mt-city">6 alerts</div><div class="mt-stat">Monitor</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chin"></div>
+    </div>
+
+    <div class="annotations">
+      <div class="ann edge"><div class="a-label">🔴 Edge case — Cluster model</div><p>At 47 alerts, enumerating individual trucks fails. The AI compresses the problem space into 4 situations. Marcus makes 4 decisions, not 47. This is only possible with AI — a traditional dashboard would show a 47-row table. The cluster model is the core value proposition of the AI-native approach at scale.</p></div>
+      <div class="ann ai"><div class="a-label">🤖 AI — Autonomous monitoring</div><p>Cluster 4 (17 trucks, minor delays) is explicitly handed to the AI to monitor without Marcus's involvement. This is a new trust level: AI is not just suggesting actions, it is taking on responsibility for low-urgency items. The explicit "AI is watching · will escalate if needed" label makes this contract transparent.</p></div>
+      <div class="ann layout"><div class="a-label">📐 Layout — Wider chat col</div><p>The left col expands to 45% on this screen because the AI's cluster summary is more detailed and requires more text to read. This is a responsive IA decision: the layout adapts to the complexity of the conversation content, not a fixed split.</p></div>
+      <div class="ann ia"><div class="a-label">📊 IA — Heat map grid</div><p>The compact alert grid (6 neighbourhood tiles at the bottom right) gives Marcus a spatial overview of alert density without a full map. This is faster to scan than a map pin cluster and more informative than a number. It's a deliberate middle ground between "13 alerts" (a number) and a full geographic map (slow to parse).</p></div>
+      <div class="ann decision"><div class="a-label">⚖️ Decision — System banner</div><p>A system-level banner appears above the 2-panel layout — the only time the interface breaks its own structure. This signals to Marcus that the current situation is categorically different from a normal morning check. Exceptional situations deserve exceptional UI treatment. The banner is dismissable once Marcus has acknowledged the weather event.</p></div>
+    </div>
+  </section>
+
+</div><!-- /page -->
+</body>
+</html>
